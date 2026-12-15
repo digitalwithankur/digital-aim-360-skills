@@ -250,9 +250,10 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
 .phone.has-video .lbl{background:rgba(0,0,0,.5);padding:4px 9px;border-radius:999px}
 
 /* sound toggle */
-.sound{position:absolute;right:8px;top:8px;z-index:5;width:30px;height:30px;border-radius:50%;
-  border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.55);color:#fff;font-size:13px;
-  display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);transition:.18s;padding:0}
+.sound{position:absolute;right:8px;top:8px;z-index:5;border-radius:999px;
+  border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.55);color:#fff;
+  font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.01em;line-height:1;
+  padding:6px 11px;cursor:pointer;backdrop-filter:blur(6px);transition:.18s}
 .sound:hover{background:rgba(0,0,0,.8)}
 .sound.on{background:var(--brand);border-color:var(--brand)}
 
@@ -736,7 +737,7 @@ addEventListener('scroll',function(){
    Optional: data-poster="videos/upi-tap-to-pay.jpg"
    Leave it empty and that tile keeps the placeholder.
 ----------------------------------------------------------- */
-var ICON_MUTE='\u25B8', ICON_ON='\u25B4';
+var LBL_OFF='Unmute', LBL_ON='Mute';
 
 function mountVideo(host){
   var src=(host.getAttribute('data-video')||'').trim();
@@ -766,19 +767,18 @@ function mountVideo(host){
   // sound toggle (skipped for clips with no audio track)
   if(host.getAttribute('data-noaudio')){ playIO.observe(v); return; }
   var btn=document.createElement('button');
-  btn.type='button'; btn.className='sound'; btn.textContent=ICON_MUTE;
-  btn.title='Sound on';
+  btn.type='button'; btn.className='sound'; btn.textContent=LBL_OFF;
   btn.addEventListener('click',function(e){
     e.stopPropagation();
     var turningOn=v.muted;
     document.querySelectorAll('video').forEach(function(o){
       o.muted=true;
       var b=o.parentNode.querySelector('.sound');
-      if(b){ b.classList.remove('on'); b.textContent=ICON_MUTE; b.title='Sound on'; }
+      if(b){ b.classList.remove('on'); b.textContent=LBL_OFF; }
     });
     if(turningOn){
       v.muted=false; v.play().catch(function(){});
-      btn.classList.add('on'); btn.textContent=ICON_ON; btn.title='Mute';
+      btn.classList.add('on'); btn.textContent=LBL_ON;
     }
   });
   box.appendChild(btn);
@@ -791,7 +791,7 @@ var playIO=new IntersectionObserver(function(es){
     if(e.isIntersecting){ e.target.play().catch(function(){}); }
     else { e.target.pause(); e.target.muted=true;
       var b=e.target.parentNode.querySelector('.sound');
-      if(b){ b.classList.remove('on'); b.textContent=ICON_MUTE; }
+      if(b){ b.classList.remove('on'); b.textContent=LBL_OFF; }
     }
   });
 },{threshold:.25});
