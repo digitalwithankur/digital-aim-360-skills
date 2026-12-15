@@ -61,6 +61,8 @@ a{color:inherit;text-decoration:none}
 .btn-light{background:#fff;color:#111}
 .btn-ghost{border-color:rgba(255,255,255,.16);color:var(--fg);background:rgba(255,255,255,.03)}
 .btn-ghost:hover{background:rgba(255,255,255,.08)}
+.light .btn-ghost{border-color:var(--line-l);color:var(--fg-l);background:#fff}
+.light .btn-ghost:hover{background:var(--paper)}
 @media(max-width:900px){.nav-links{display:none}.nav .cta{margin-left:auto}}
 
 /* ---------- type ---------- */
@@ -86,6 +88,11 @@ h3{font-size:16px;font-weight:600;letter-spacing:-.01em;margin:0}
 .hero-cta{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
 .stats{display:flex;gap:40px;justify-content:center;margin-top:34px;flex-wrap:wrap}
 .stats div{font-size:13.5px;color:var(--mute)}
+@media(max-width:560px){
+  .stats{gap:10px;justify-content:space-between;width:100%}
+  .stats div{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;line-height:1.3}
+  .stats b{font-size:20px;margin:0}
+}
 .stats b{font-size:26px;color:var(--fg);font-weight:600;margin-right:7px;letter-spacing:-.02em}
 
 /* device mock */
@@ -238,11 +245,39 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
   font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:4px 12px;border-radius:999px;white-space:nowrap}
 .light .amt{color:var(--fg-l)}
 
+/* fake UI chrome hides once a real clip is in the frame */
+.phone.has-video .cap,.phone.has-video .meta,.phone.has-video .note,.phone.has-video .bars{display:none}
+.phone.has-video .lbl{background:rgba(0,0,0,.5);padding:4px 9px;border-radius:999px}
+
+/* sound toggle */
+.sound{position:absolute;right:8px;top:8px;z-index:5;width:30px;height:30px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.55);color:#fff;font-size:13px;
+  display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);transition:.18s;padding:0}
+.sound:hover{background:rgba(0,0,0,.8)}
+.sound.on{background:var(--brand);border-color:var(--brand)}
+
+/* rail arrows */
+.rail-wrap{position:relative;min-width:0;max-width:100%}
+.rail-wrap .arrow{position:absolute;top:38%;width:36px;height:36px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line-l);background:#fff;color:var(--fg-l);display:grid;place-items:center;
+  z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.14);font-size:15px;padding:0;transition:.18s}
+.rail-wrap .arrow:hover{background:var(--paper)}
+.rail-wrap .arrow.l{left:-12px}
+.rail-wrap .arrow.r{right:-12px}
+.rail-wrap .arrow[hidden]{display:none}
+.rail-wrap .edge{position:absolute;top:0;right:0;bottom:30px;width:56px;pointer-events:none;z-index:5;
+  background:linear-gradient(90deg,rgba(255,255,255,0),var(--card-l));transition:.25s}
+.rail-wrap.at-end .edge{opacity:0}
+@media(max-width:620px){.rail-wrap .arrow.l{left:-6px}.rail-wrap .arrow.r{right:-6px}}
+
+.sb-buy{margin-top:18px}
+
 /* ---------- skill blocks ---------- */
 .skill-stack{display:grid;gap:18px}
 .sblock{display:grid;grid-template-columns:minmax(250px,330px) 1fr;gap:28px;align-items:center;
   background:var(--card-l);border:1px solid var(--line-l);border-radius:var(--r);padding:24px;transition:.25s}
 .sblock:hover{border-color:rgba(255,77,0,.4)}
+.sblock>*{min-width:0}
 @media(max-width:900px){.sblock{grid-template-columns:1fr;gap:20px}}
 .sb-num{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;color:var(--brand)}
 .sb-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 8px}
@@ -251,8 +286,13 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
 .sb-rail{display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
 .sb-rail::-webkit-scrollbar{display:none}
 .sb-rail .tile{scroll-snap-align:start;flex:0 0 auto;width:auto}
-.sb-rail .tile .ph{height:250px;width:auto;aspect-ratio:9/16}
-@media(max-width:560px){.sb-rail .tile .ph{height:200px}}
+.sb-rail{align-items:flex-start;min-width:0;max-width:100%}
+.sb-rail .tile .ph{height:var(--th,250px);width:auto;aspect-ratio:9/16}
+@media(max-width:620px){
+  .sb-rail{align-items:center}
+  .sb-rail .tile .ph{height:270px;width:auto}
+  .sb-rail .tile.wide .ph{height:158px}
+}
 .sb-rail .foot{padding:9px 11px}
 .sb-rail .foot h3{font-size:12.5px;font-weight:500}
 
@@ -332,8 +372,8 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
         <div class="meta">60 fps · motion blur</div><div class="note">rendering</div>
         <div class="bars"><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i></i></div>
       </div>
-      <div class="phone" data-video="videos/revision-desk.mp4" data-poster="videos/revision-desk.jpg">
-        <span class="lbl">Revision Desk</span>
+      <div class="phone" data-video="videos/upi-tap-to-pay.mp4" data-poster="videos/upi-tap-to-pay.jpg">
+        <span class="lbl">Faceless 3D</span>
         <div class="cap"><span>00:07</span><span class="on">make title bigger</span></div>
         <div class="meta">1080 × 1920</div><div class="note">note #3</div>
         <div class="bars"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i></div>
@@ -403,6 +443,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
           <div class="sb-head"><h3>Apple Style Short-Form</h3><span class="price-chip">₹149</span></div>
           <p>Your talking-head clip comes back vertical and high-retention — Apple-grade motion graphics, full-screen 3D takeover scenes with real camera moves, and word captions landing on every syllable.</p>
           <ul class="feat"><li>1080 × 1920 · 60 fps</li><li>Word captions</li><li>3D camera moves</li><li>Sound design</li></ul>
+          <a href="#oneonone" data-plan="2" class="btn btn-ghost pick sb-buy">Get this skill — ₹149</a>
         </div>
         <div class="sb-rail">
           <div class="tile" data-video="videos/imangadzhi-apple-style.mp4" data-poster="videos/imangadzhi-apple-style.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Creator edit</h3></div></div>
@@ -415,6 +456,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
           <div class="sb-head"><h3>Talking Head Style</h3><span class="price-chip">₹149</span></div>
           <p>Send raw, uncut footage. Get back a dark cinematic short with every pause cut out and graphics that actually explain what the speaker is saying.</p>
           <ul class="feat"><li>Tight jump cuts</li><li>Cinematic grade</li><li>Glass cards</li><li>Orbit diagrams</li><li>Timelines</li></ul>
+          <a href="#oneonone" data-plan="2" class="btn btn-ghost pick sb-buy">Get this skill — ₹149</a>
         </div>
         <div class="sb-rail">
           <div class="tile" data-video="videos/clothing-brand-talking-head.mp4" data-poster="videos/clothing-brand-talking-head.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Clothing brand</h3></div></div>
@@ -430,6 +472,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
           <div class="sb-head"><h3>Motion Design Video</h3><span class="price-chip">₹149</span></div>
           <p>Premium faceless product videos built on one continuous 3D camera shot. No camera, no crew, no footage — a short product description is the entire brief.</p>
           <ul class="feat"><li>Launch films</li><li>App promos</li><li>Spring physics</li><li>16:9 + 9:16</li></ul>
+          <a href="#oneonone" data-plan="2" class="btn btn-ghost pick sb-buy">Get this skill — ₹149</a>
         </div>
         <div class="sb-rail">
           <div class="tile" data-video="videos/tessel-website-launch.mp4" data-poster="videos/tessel-website-launch.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Tessel — website</h3></div></div>
@@ -448,6 +491,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
           <div class="sb-head"><h3>Faceless 3D Animation</h3> <span class="tag new" style="font-size:9.5px">new</span><span class="price-chip">₹149</span></div>
           <p>Four finished scene specs that render themselves: a UPI tap-to-pay animation, a 3D maps route by day, the same route at night, and a night-highway overtake ending on a hero title card.</p>
           <ul class="feat"><li>No footage</li><li>No stock assets</li><li>60 fps MP4</li><li>Sound included</li></ul>
+          <a href="#oneonone" data-plan="2" class="btn btn-ghost pick sb-buy">Get this skill — ₹149</a>
         </div>
         <div class="sb-rail">
           <div class="tile" data-video="videos/upi-tap-to-pay.mp4" data-poster="videos/upi-tap-to-pay.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>UPI tap to pay</h3></div></div>
@@ -462,6 +506,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
           <div class="sb-head"><h3>Cinematic Film</h3><span class="price-chip">₹149</span></div>
           <p>Narrated documentary-style films built entirely from code. One camera glides across photos, documents, maps and big numbers, and every stamp and figure lands on the narrator's word.</p>
           <ul class="feat"><li>Voiceover</li><li>Burned-in captions</li><li>Archive imagery</li><li>Score + SFX</li></ul>
+          <a href="#oneonone" data-plan="2" class="btn btn-ghost pick sb-buy">Get this skill — ₹149</a>
         </div>
         <div class="sb-rail">
           <div class="tile" data-video="videos/kakori-documentary.mp4" data-poster="videos/kakori-documentary.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Kakori — Hindi</h3></div></div>
@@ -474,6 +519,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
           <div class="sb-head"><h3>Minimal Motion</h3><span class="price-chip">₹149</span></div>
           <p>The clean white-canvas reel look — big black titles appearing word by word with your voice, one accent colour, and line-art that acts out what you say. Works from a script alone.</p>
           <ul class="feat"><li>9:16 reel</li><li>Word-by-word titles</li><li>Line-art illustration</li><li>Hindi + Hinglish</li></ul>
+          <a href="#oneonone" data-plan="2" class="btn btn-ghost pick sb-buy">Get this skill — ₹149</a>
         </div>
         <div class="sb-rail">
           <div class="tile" data-video="videos/minimal-motion-services.mp4" data-poster="videos/minimal-motion-services.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Agency services</h3></div></div>
@@ -486,6 +532,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
           <div class="sb-head"><h3>Revision Desk</h3><span class="price-chip">₹149</span></div>
           <p>Pin timestamped notes on the finished video, copy the list, paste it back. Claude re-renders only that part — and the video never leaves your computer.</p>
           <ul class="feat"><li>Works offline</li><li>Timestamped notes</li><li>One-click copy</li><li>Client feedback</li></ul>
+          <a href="#oneonone" data-plan="2" class="btn btn-ghost pick sb-buy">Get this skill — ₹149</a>
         </div>
         <div class="sb-rail">
           <div class="tile" data-video="videos/revision-desk.mp4" data-poster="videos/revision-desk.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Review flow</h3></div></div>
@@ -689,10 +736,13 @@ addEventListener('scroll',function(){
    Optional: data-poster="videos/upi-tap-to-pay.jpg"
    Leave it empty and that tile keeps the placeholder.
 ----------------------------------------------------------- */
+var ICON_MUTE='\u25B8', ICON_ON='\u25B4';
+
 function mountVideo(host){
   var src=(host.getAttribute('data-video')||'').trim();
   if(!src || host.dataset.mounted) return;
   host.dataset.mounted='1';
+  var isTile=host.classList.contains('tile');
   var box=host.querySelector('.ph')||host;
   var v=document.createElement('video');
   v.src=src; v.muted=true; v.loop=true; v.playsInline=true;
@@ -700,24 +750,51 @@ function mountVideo(host){
   v.preload='metadata';
   var poster=(host.getAttribute('data-poster')||'').trim();
   if(poster) v.poster=poster;
-  v.addEventListener('loadedmetadata',function(){
-    if(!v.videoWidth||!v.videoHeight) return;
-    box.style.aspectRatio=v.videoWidth+' / '+v.videoHeight;
-    if(v.videoWidth>v.videoHeight){ host.classList.add('wide'); }
+
+  // tiles follow the clip's real shape; hero frames stay 9:16
+  if(isTile){
+    v.addEventListener('loadedmetadata',function(){
+      if(!v.videoWidth||!v.videoHeight) return;
+      box.style.aspectRatio=v.videoWidth+' / '+v.videoHeight;
+      if(v.videoWidth>v.videoHeight) host.classList.add('wide');
+    });
+  }
+
+  box.appendChild(v);
+  box.classList.add('has-video');
+
+  // sound toggle
+  var btn=document.createElement('button');
+  btn.type='button'; btn.className='sound'; btn.textContent=ICON_MUTE;
+  btn.title='Sound on';
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();
+    var turningOn=v.muted;
+    document.querySelectorAll('video').forEach(function(o){
+      o.muted=true;
+      var b=o.parentNode.querySelector('.sound');
+      if(b){ b.classList.remove('on'); b.textContent=ICON_MUTE; b.title='Sound on'; }
+    });
+    if(turningOn){
+      v.muted=false; v.play().catch(function(){});
+      btn.classList.add('on'); btn.textContent=ICON_ON; btn.title='Mute';
+    }
   });
-  box.appendChild(v); box.classList.add('has-video');
+  box.appendChild(btn);
+
   playIO.observe(v);
 }
 
-/* play only while on screen */
 var playIO=new IntersectionObserver(function(es){
   es.forEach(function(e){
     if(e.isIntersecting){ e.target.play().catch(function(){}); }
-    else { e.target.pause(); }
+    else { e.target.pause(); e.target.muted=true;
+      var b=e.target.parentNode.querySelector('.sound');
+      if(b){ b.classList.remove('on'); b.textContent=ICON_MUTE; }
+    }
   });
 },{threshold:.25});
 
-/* load only when the tile is close to the screen */
 var mountIO=new IntersectionObserver(function(es){
   es.forEach(function(e){
     if(e.isIntersecting){ mountVideo(e.target); mountIO.unobserve(e.target); }
@@ -726,6 +803,63 @@ var mountIO=new IntersectionObserver(function(es){
 
 document.querySelectorAll('[data-video]').forEach(function(host){
   if((host.getAttribute('data-video')||'').trim()) mountIO.observe(host);
+});
+
+/* ---- rails: bigger tiles when there are few, plus arrows ---- */
+document.querySelectorAll('.sb-rail').forEach(function(rail){
+  var count=rail.querySelectorAll('.tile').length;
+  rail.style.setProperty('--th', count<=1?'330px': count===2?'300px': count<=4?'275px':'250px');
+
+  var wrap=document.createElement('div');
+  wrap.className='rail-wrap';
+  rail.parentNode.insertBefore(wrap,rail);
+  wrap.appendChild(rail);
+
+  var edge=document.createElement('div'); edge.className='edge'; wrap.appendChild(edge);
+  var L=document.createElement('button'); L.type='button'; L.className='arrow l'; L.textContent='\u2190';
+  var R=document.createElement('button'); R.type='button'; R.className='arrow r'; R.textContent='\u2192';
+  wrap.appendChild(L); wrap.appendChild(R);
+
+  function step(dir){ rail.scrollBy({left:dir*Math.max(240,rail.clientWidth*0.8),behavior:'smooth'}); }
+  L.addEventListener('click',function(){ step(-1); });
+  R.addEventListener('click',function(){ step(1); });
+
+  function sync(){
+    var more = rail.scrollWidth - rail.clientWidth > 8;
+    var atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 8;
+    L.hidden = !more || rail.scrollLeft <= 4;
+    R.hidden = !more || atEnd;
+    wrap.classList.toggle('at-end', !more || atEnd);
+  }
+  // few clips? grow them so the row never leaves a dead gap
+  function fit(){
+    if(innerWidth<=620) return;
+    var tiles=[].slice.call(rail.querySelectorAll('.tile'));
+    if(!tiles.length) return;
+    var gaps=11*(tiles.length-1);
+    var total=0; tiles.forEach(function(t){ total+=t.getBoundingClientRect().width; });
+    if(total<=0) return;
+    var free=rail.clientWidth-gaps-4;
+    if(total<free){
+      var cur=parseFloat(rail.style.getPropertyValue('--th'))||250;
+      rail.style.setProperty('--th', Math.min(cur*(free/total), 430)+'px');
+      rail.style.justifyContent='center';
+    } else {
+      rail.style.justifyContent='flex-start';
+    }
+  }
+
+  rail.addEventListener('scroll',sync,{passive:true});
+  addEventListener('resize',function(){ fit(); sync(); });
+  rail.querySelectorAll('.tile').forEach(function(t){
+    t.addEventListener('loadedmetadata',function(){ fit(); sync(); },true);
+  });
+  if(window.ResizeObserver){
+    var ro=new ResizeObserver(function(){ fit(); sync(); });
+    ro.observe(rail);
+    rail.querySelectorAll('.tile').forEach(function(t){ ro.observe(t); });
+  }
+  sync(); setTimeout(function(){fit();sync();},900); setTimeout(function(){fit();sync();},2600);
 });
 
 var sendBtn=document.getElementById('f-send');
