@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Aim 360 — Claude Video Editing Skills</title>
+<meta name="description" content="Hand Claude your raw footage and get back a fully edited, caption-synced, sound-designed video in minutes. 3 editing skills, 4 animation prompts, 1 review tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#09090b; --ink-2:#131316; --line:#26262b;
+  --fg:#f4f3ef; --mute:#9c9aa3;
+  --paper:#f5f5f7; --card-l:#ffffff; --line-l:#dfdfe4; --fg-l:#111114; --mute-l:#62626b;
+  --brand:#FF4D00; --brand-ink:#ffffff; --brand-soft:rgba(255,77,0,.12);
+  --r:22px;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --max:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--ink);color:var(--fg);font-family:var(--sans);
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img,video{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+
+/* ---------- ambience ---------- */
+.aura{position:fixed;inset:0 0 auto 0;height:900px;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 520px at 50% -8%, rgba(255,77,0,.28), transparent 62%),
+    radial-gradient(700px 420px at 12% 12%, rgba(255,77,0,.10), transparent 60%),
+    radial-gradient(700px 420px at 88% 6%, rgba(255,120,0,.08), transparent 60%);
+  filter:blur(2px);
+}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--brand),#ff9a4d);box-shadow:0 0 12px rgba(255,77,0,.6)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px;position:relative;z-index:3}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:14px;z-index:50;padding:0 16px;margin-top:14px}
+.nav-in{max-width:var(--max);margin:0 auto;display:flex;align-items:center;gap:18px;
+  padding:10px 10px 10px 20px;border:1px solid rgba(255,255,255,.09);border-radius:999px;
+  background:rgba(14,14,17,.72);backdrop-filter:blur(18px) saturate(1.4)}
+.brand{font-weight:700;letter-spacing:-.02em;font-size:17px;white-space:nowrap}
+.brand span{color:var(--brand)}
+.nav-links{display:flex;gap:22px;margin-left:auto;font-size:14px;color:var(--mute)}
+.nav-links a:hover{color:var(--fg)}
+.nav .cta{margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 20px;
+  font-weight:600;font-size:14.5px;border:1px solid transparent;transition:.22s;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--brand);color:var(--brand-ink);box-shadow:0 8px 28px rgba(255,77,0,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 34px rgba(255,77,0,.42)}
+.btn-light{background:#fff;color:#111}
+.btn-ghost{border-color:rgba(255,255,255,.16);color:var(--fg);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{background:rgba(255,255,255,.08)}
+@media(max-width:900px){.nav-links{display:none}.nav .cta{margin-left:auto}}
+
+/* ---------- type ---------- */
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--brand);display:flex;align-items:center;gap:12px;justify-content:center}
+.eyebrow::before,.eyebrow::after{content:"";height:1px;width:28px;background:currentColor;opacity:.5}
+h1{font-size:clamp(40px,7.2vw,80px);line-height:1.02;letter-spacing:-.035em;font-weight:600;margin:18px 0 0}
+.serif{font-family:var(--serif);font-style:italic;color:var(--brand);font-weight:400;display:block;letter-spacing:-.01em}
+.cursor{display:inline-block;width:3px;height:.82em;background:var(--brand);margin-left:6px;
+  vertical-align:-.06em;animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+h2{font-size:clamp(30px,4.6vw,52px);line-height:1.06;letter-spacing:-.03em;font-weight:600;margin:16px 0 0}
+h3{font-size:16px;font-weight:600;letter-spacing:-.01em;margin:0}
+.lede{color:var(--mute);font-size:clamp(15.5px,1.6vw,18px);max-width:620px;margin:18px auto 0}
+.center{text-align:center}
+
+/* ---------- hero ---------- */
+.hero{padding:70px 0 40px;text-align:center}
+.pill-new{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);border-radius:999px;padding:6px 14px 6px 6px;font-size:13px;color:var(--mute)}
+.pill-new b{background:var(--brand);color:#fff;font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  padding:3px 8px;border-radius:999px}
+.hero-cta{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.stats{display:flex;gap:40px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+.stats div{font-size:13.5px;color:var(--mute)}
+.stats b{font-size:26px;color:var(--fg);font-weight:600;margin-right:7px;letter-spacing:-.02em}
+
+/* device mock */
+.mock{margin:56px auto 0;max-width:980px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.phone{aspect-ratio:9/16;border-radius:26px;border:1px solid var(--line);overflow:hidden;position:relative;
+  background:linear-gradient(160deg,#1a1a1f,#0c0c0f)}
+.phone::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(420px 220px at 50% 110%, rgba(255,77,0,.22), transparent 70%)}
+.phone .lbl{position:absolute;left:12px;top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--mute);z-index:2}
+.phone .cap{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:2;display:flex;gap:6px}
+.phone .cap span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:8px;
+  padding:5px 9px;font-size:11px;font-weight:600;backdrop-filter:blur(8px)}
+.phone .cap span.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.phone .meta{position:absolute;left:12px;bottom:14px;z-index:2;font-family:var(--mono);font-size:9.5px;color:var(--mute)}
+.phone .note{position:absolute;right:10px;bottom:14px;z-index:2;font-family:var(--mono);font-size:9.5px;color:var(--brand)}
+.bars{position:absolute;inset:auto 0 0 0;height:4px;display:flex;gap:2px;padding:0 10px 8px;z-index:2}
+.bars i{flex:1;height:3px;background:rgba(255,255,255,.12);border-radius:2px}
+.bars i.a{background:var(--brand)}
+@media(max-width:760px){.mock{grid-template-columns:1fr;max-width:300px}}
+
+/* ---------- marquee ---------- */
+.marquee{margin-top:64px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,.012);overflow:hidden;position:relative;z-index:3}
+.marquee ul{display:flex;gap:0;list-style:none;margin:0;padding:14px 0;width:max-content;animation:slide 34s linear infinite}
+.marquee li{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);
+  padding:0 26px;display:flex;align-items:center;gap:26px;white-space:nowrap}
+.marquee li::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--brand);opacity:.8}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- sections ---------- */
+section{padding:110px 0;position:relative;z-index:3}
+.sec-head{text-align:center;max-width:700px;margin:0 auto 54px}
+.card{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{position:relative;overflow:hidden}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--brand);letter-spacing:.2em}
+.step h3{margin:16px 0 8px;font-size:19px}
+.step p{color:var(--mute);font-size:14.5px;margin:0}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+
+.zip{margin-top:22px;display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.zip .file{font-family:var(--mono);font-size:13px;color:var(--mute)}
+.zip ul{margin:14px 0 0;padding-left:0;list-style:none}
+.zip li{padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;display:flex;justify-content:space-between;gap:12px}
+.zip li span{color:var(--mute);font-family:var(--mono);font-size:12px}
+@media(max-width:860px){.zip{grid-template-columns:1fr}}
+
+/* light room */
+.light{background:var(--paper);color:var(--fg-l)}
+.light .lede{color:var(--mute-l)}
+.light .eyebrow{color:var(--brand)}
+.light .card{background:var(--card-l);border-color:var(--line-l)}
+.light h2{color:var(--fg-l)}
+
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:1000px){.grid5,.grid4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid5,.grid4{grid-template-columns:1fr}}
+.tile{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#111;position:relative}
+.light .tile{border-color:var(--line-l);background:var(--card-l)}
+.light .tile .foot h3{color:var(--fg-l)}
+.tile .ph{aspect-ratio:9/16;position:relative;
+  background:linear-gradient(150deg,#1d1d22,#0d0d10)}
+.light .tile .ph{background:linear-gradient(150deg,#e9e9ee,#fbfbfd)}
+.tile .ph::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(260px 160px at 50% 100%, var(--brand-soft), transparent 70%)}
+.tile .ph .shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.09) 50%,transparent 65%);
+  transform:translateX(-100%);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{40%,100%{transform:translateX(100%)}}
+.tile .foot{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tile .foot small{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.light .tile .foot small{color:var(--mute-l)}
+.tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:var(--mute)}
+.light .tag{border-color:var(--line-l);color:var(--mute-l)}
+.tag.new{background:var(--brand);border-color:var(--brand);color:#fff}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+@media(max-width:860px){.duo{grid-template-columns:1fr}}
+.feat{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.feat li{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--mute)}
+.light .feat li{border-color:var(--line-l);color:var(--mute-l)}
+
+/* carousel */
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail .tile{min-width:230px;scroll-snap-align:center}
+.rail-nav{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:22px}
+.rnd{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.03);
+  color:var(--fg);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.rnd:hover{background:rgba(255,255,255,.09)}
+
+/* pricing */
+.price-card{max-width:560px;margin:0 auto;text-align:center;
+  background:linear-gradient(180deg,rgba(255,77,0,.08),rgba(255,255,255,.02));
+  border:1px solid rgba(255,77,0,.28)}
+.amt{font-size:58px;font-weight:600;letter-spacing:-.04em;margin:10px 0 0}
+.amt s{font-size:22px;color:var(--mute);font-weight:400;margin-right:12px;letter-spacing:0}
+.incl{list-style:none;padding:0;margin:24px 0 0;text-align:left;display:grid;gap:10px}
+.incl li{display:flex;gap:10px;font-size:14.5px;color:var(--mute)}
+.incl li::before{content:"✓";color:var(--brand);font-weight:700}
+
+/* faq */
+.faq-list{max-width:780px;margin:0 auto}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;
+  font-weight:500;font-size:16.5px;letter-spacing:-.01em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--brand);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--mute);font-size:14.8px;margin:12px 0 0;max-width:660px}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-index:3}
+.f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:26px}
+.f-grid h4{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+.f-grid a{display:block;font-size:14px;color:var(--mute);padding:5px 0}
+.f-grid a:hover{color:var(--fg)}
+.f-bot{display:flex;justify-content:space-between;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--mute);flex-wrap:wrap;gap:10px}
+@media(max-width:860px){.f-grid{grid-template-columns:1fr 1fr}}
+
+/* ---------- skill grid ---------- */
+.skill-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:860px){.skill-grid{grid-template-columns:1fr}}
+.sk{display:flex;flex-direction:column;gap:10px;transition:.25s}
+.sk:hover{transform:translateY(-3px);border-color:rgba(255,77,0,.45)}
+.sk-top{display:flex;align-items:center;gap:10px}
+.sk-top h3{font-size:19px;letter-spacing:-.02em;flex:1}
+.sk p{margin:0;font-size:14.5px;color:var(--mute-l)}
+.price-chip{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--brand);
+  border:1px solid rgba(255,77,0,.4);background:rgba(255,77,0,.08);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.sk-cta{background:linear-gradient(180deg,rgba(255,77,0,.1),rgba(255,77,0,.03));
+  border-color:rgba(255,77,0,.35);justify-content:center;align-items:flex-start}
+.sk-cta h3{color:var(--fg-l)}
+
+/* ---------- tiers ---------- */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+@media(max-width:940px){.tiers{grid-template-columns:1fr;max-width:520px;margin:0 auto}}
+.tier{display:flex;flex-direction:column;position:relative}
+.tier-name{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.amt-sm{font-size:42px;font-weight:600;letter-spacing:-.04em;margin:10px 0 0;line-height:1}
+.amt-sm s{font-size:18px;color:var(--mute);font-weight:400;margin-right:10px;letter-spacing:0}
+.tier-sub{color:var(--mute);font-size:13.5px;margin:8px 0 0}
+.tier .incl{margin-top:20px}
+.featured{background:linear-gradient(180deg,rgba(255,77,0,.1),rgba(255,255,255,.02));
+  border-color:rgba(255,77,0,.4);box-shadow:0 18px 50px rgba(255,77,0,.12)}
+.ribbon{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.light .amt{color:var(--fg-l)}
+
+/* ---------- skill blocks ---------- */
+.skill-stack{display:grid;gap:18px}
+.sblock{display:grid;grid-template-columns:minmax(250px,330px) 1fr;gap:28px;align-items:center;
+  background:var(--card-l);border:1px solid var(--line-l);border-radius:var(--r);padding:24px;transition:.25s}
+.sblock:hover{border-color:rgba(255,77,0,.4)}
+@media(max-width:900px){.sblock{grid-template-columns:1fr;gap:20px}}
+.sb-num{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;color:var(--brand)}
+.sb-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 8px}
+.sb-head h3{font-size:21px;letter-spacing:-.02em}
+.sb-copy p{margin:0;font-size:14.5px;color:var(--mute-l)}
+.sb-rail{display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.sb-rail::-webkit-scrollbar{display:none}
+.sb-rail .tile{scroll-snap-align:start;flex:0 0 auto;width:auto}
+.sb-rail .tile .ph{height:250px;width:auto;aspect-ratio:9/16}
+@media(max-width:560px){.sb-rail .tile .ph{height:200px}}
+.sb-rail .foot{padding:9px 11px}
+.sb-rail .foot h3{font-size:12.5px;font-weight:500}
+
+.ph video,.phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#000}
+.ph.has-video .shine,.ph.has-video::after{display:none}
+.tile .play-note{position:absolute;right:10px;top:10px;z-index:3;font-family:var(--mono);font-size:9px;
+  letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);
+  border-radius:999px;padding:3px 8px;backdrop-filter:blur(6px)}
+
+.price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:22px;
+  padding-top:18px;border-top:1px solid var(--line-l)}
+.form-card{margin-top:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr}}
+.form-grid label{display:flex;flex-direction:column;gap:7px;font-size:13.5px;font-weight:500;color:var(--fg-l)}
+.opt{font-weight:400;color:var(--mute-l);font-size:12px}
+.form-grid input,.form-grid select,.form-grid textarea{
+  font-family:var(--sans);font-size:15px;color:var(--fg-l);background:#fff;
+  border:1px solid var(--line-l);border-radius:12px;padding:12px 14px;outline:none;transition:.18s;width:100%;resize:vertical}
+.form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus{
+  border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,77,0,.14)}
+.form-grid input.bad{border-color:#d33;box-shadow:0 0 0 3px rgba(221,51,51,.12)}
+.form-foot{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+.form-err{font-size:13.5px;color:#c62828}
+
+.mono-i{font-family:var(--mono);font-size:.9em;color:var(--brand)}
+.no-term{margin-top:18px;text-align:center;border:1px dashed rgba(255,77,0,.35);border-radius:14px;
+  padding:14px 18px;font-size:14px;color:var(--mute);background:rgba(255,77,0,.04)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:.7s cubic-bezier(.22,.8,.3,1)}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="aura"></div><div class="grain"></div><div class="progress" id="bar"></div>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a href="#top" class="brand">Digital Aim <span>360</span></a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#skills">The skills</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#oneonone">1-to-1</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a href="#pricing" class="btn btn-light cta">Get everything</a>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <span class="pill-new"><b>NEW</b> Faceless 3D Animation is now in the pack →</span>
+    <h1>Stop losing hours to editing.<span class="serif">Start shipping daily.<i class="cursor"></i></span></h1>
+    <p class="lede">Seven Claude skills that do the whole edit for you. Hand over your raw footage — or just describe a product — and get back a finished video with cuts, captions, motion graphics and sound already mixed.</p>
+    <div class="hero-cta">
+      <a href="#pricing" class="btn btn-primary">Get all 7 — ₹699 →</a>
+      <a href="#skills" class="btn btn-ghost">See the skills</a>
+    </div>
+    <div class="stats">
+      <div><b>7</b>skills in the pack</div>
+      <div><b>₹149</b>per single skill</div>
+      <div><b>₹699</b>for all seven</div>
+    </div>
+
+    <div class="mock">
+      <div class="phone" data-video="videos/podcast-clip.mp4" data-poster="videos/podcast-clip.jpg">
+        <span class="lbl">Apple Style</span>
+        <div class="cap"><span>takes</span><span class="on">five</span><span>minutes</span></div>
+        <div class="meta">00:00:14</div><div class="note">word captions</div>
+        <div class="bars"><i class="a"></i><i class="a"></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="phone" data-video="videos/list-build.mp4" data-poster="videos/list-build.jpg">
+        <span class="lbl">Talking Head</span>
+        <div class="cap"><span class="on">jump cut</span><span>+ grade</span></div>
+        <div class="meta">60 fps · motion blur</div><div class="note">rendering</div>
+        <div class="bars"><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i></i></div>
+      </div>
+      <div class="phone" data-video="videos/revision-desk.mp4" data-poster="videos/revision-desk.jpg">
+        <span class="lbl">Revision Desk</span>
+        <div class="cap"><span>00:07</span><span class="on">make title bigger</span></div>
+        <div class="meta">1080 × 1920</div><div class="note">note #3</div>
+        <div class="bars"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee">
+  <ul id="mq">
+    <li>JUMP CUTS</li><li>WORD CAPTIONS</li><li>MOTION GRAPHICS</li><li>SOUND DESIGN</li>
+    <li>3D CAMERA MOVES</li><li>MOTION BLUR</li><li>CINEMATIC GRADE</li><li>16:9 AND 9:16</li>
+    <li>TIMESTAMPED REVISIONS</li><li>LAUNCH FILMS</li>
+  </ul>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">How it works</div>
+      <h2>Raw clip in. Finished reel out. <span class="serif">Three steps.</span></h2>
+      <p class="lede">No editing software to learn. No timeline to fight with. No editor to chase for revisions.</p>
+    </div>
+    <div class="steps">
+      <div class="card step reveal"><div class="n">01</div><h3>Get the pack</h3>
+        <p>One download: <span class="mono-i">my-skills.zip</span> with all seven skills — every engine script, font and sound — plus a 9-page setup guide.</p></div>
+      <div class="card step reveal"><div class="n">02</div><h3>Install with one paste</h3>
+        <p>Open Claude Code in your home folder and paste the install prompt from the guide. It unpacks the skills, pulls in ffmpeg, Python and Playwright, and checks all seven are live.</p></div>
+      <div class="card step reveal"><div class="n">03</div><h3>One folder per video</h3>
+        <p>Make an empty folder, drop your clip in, open Claude Code there and name the skill and the topic in one line. The finished MP4 lands in the same folder.</p></div>
+    </div>
+
+    <div class="no-term reveal">No terminal. No PowerShell. Every step in this setup is a sentence you paste into Claude Code — the exact wording is in the guide.</div>
+
+    <div class="card zip reveal">
+      <div>
+        <div class="eyebrow" style="justify-content:flex-start">Everything Bundle</div>
+        <div class="file" style="margin-top:12px">digital-aim-360-video-pack.zip</div>
+        <p style="color:var(--mute);font-size:14.5px">One download. Lifetime access. Every new style we add lands in your library free.</p>
+        <p style="color:var(--mute);font-size:13px;margin-top:10px">Includes the setup guide: install prompts, a ready prompt library for all seven skills, and fixes for the three things that usually go wrong on Windows.</p>
+      </div>
+      <ul>
+        <li>Apple Style Short-Form <span>skill</span></li>
+        <li>Talking Head Style <span>skill</span></li>
+        <li>Motion Design Video <span>skill</span></li>
+        <li>Faceless 3D Animation <span>skill</span></li>
+        <li>Cinematic Film <span>skill</span></li>
+        <li>Minimal Motion <span>skill</span></li>
+        <li>Revision Desk <span>skill</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="skills" class="light">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">The pack</div>
+      <h2>Seven skills. <span class="serif">One download.</span></h2>
+      <p class="lede">Each one is a complete editing style with its own engine, fonts and sound library. Buy any single skill at ₹149 — or take all seven for ₹699.</p>
+    </div>
+
+    <div class="skill-stack">
+      <div class="sblock reveal">
+        <div class="sb-copy">
+          <div class="sb-num">01</div>
+          <div class="sb-head"><h3>Apple Style Short-Form</h3><span class="price-chip">₹149</span></div>
+          <p>Your talking-head clip comes back vertical and high-retention — Apple-grade motion graphics, full-screen 3D takeover scenes with real camera moves, and word captions landing on every syllable.</p>
+          <ul class="feat"><li>1080 × 1920 · 60 fps</li><li>Word captions</li><li>3D camera moves</li><li>Sound design</li></ul>
+        </div>
+        <div class="sb-rail">
+          <div class="tile" data-video="videos/imangadzhi-apple-style.mp4" data-poster="videos/imangadzhi-apple-style.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Creator edit</h3></div></div>
+          <div class="tile" data-video="videos/podcast-clip.mp4" data-poster="videos/podcast-clip.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Podcast clip</h3></div></div>
+        </div>
+      </div>
+      <div class="sblock reveal">
+        <div class="sb-copy">
+          <div class="sb-num">02</div>
+          <div class="sb-head"><h3>Talking Head Style</h3><span class="price-chip">₹149</span></div>
+          <p>Send raw, uncut footage. Get back a dark cinematic short with every pause cut out and graphics that actually explain what the speaker is saying.</p>
+          <ul class="feat"><li>Tight jump cuts</li><li>Cinematic grade</li><li>Glass cards</li><li>Orbit diagrams</li><li>Timelines</li></ul>
+        </div>
+        <div class="sb-rail">
+          <div class="tile" data-video="videos/clothing-brand-talking-head.mp4" data-poster="videos/clothing-brand-talking-head.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Clothing brand</h3></div></div>
+          <div class="tile" data-video="videos/ai-explainer.mp4" data-poster="videos/ai-explainer.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>AI explainer</h3></div></div>
+          <div class="tile" data-video="videos/full-screen-explainer.mp4" data-poster="videos/full-screen-explainer.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Full-screen explainer</h3></div></div>
+          <div class="tile" data-video="videos/flow-diagram.mp4" data-poster="videos/flow-diagram.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Flow diagram</h3></div></div>
+          <div class="tile" data-video="videos/list-build.mp4" data-poster="videos/list-build.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>List build</h3></div></div>
+        </div>
+      </div>
+      <div class="sblock reveal">
+        <div class="sb-copy">
+          <div class="sb-num">03</div>
+          <div class="sb-head"><h3>Motion Design Video</h3><span class="price-chip">₹149</span></div>
+          <p>Premium faceless product videos built on one continuous 3D camera shot. No camera, no crew, no footage — a short product description is the entire brief.</p>
+          <ul class="feat"><li>Launch films</li><li>App promos</li><li>Spring physics</li><li>16:9 + 9:16</li></ul>
+        </div>
+        <div class="sb-rail">
+          <div class="tile" data-video="videos/tessel-website-launch.mp4" data-poster="videos/tessel-website-launch.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Tessel — website</h3></div></div>
+          <div class="tile" data-video="videos/glint-drink-launch.mp4" data-poster="videos/glint-drink-launch.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Glint — drink</h3></div></div>
+          <div class="tile" data-video="videos/relay-file-sharing.mp4" data-poster="videos/relay-file-sharing.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Relay — file sharing</h3></div></div>
+          <div class="tile" data-video="videos/nimbus-weather-app.mp4" data-poster="videos/nimbus-weather-app.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Nimbus — weather app</h3></div></div>
+          <div class="tile" data-video="videos/continuity-drag.mp4" data-poster="videos/continuity-drag.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Continuity Drag</h3></div></div>
+          <div class="tile" data-video="videos/fern-savings-app.mp4" data-poster="videos/fern-savings-app.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Fern — savings app</h3></div></div>
+          <div class="tile" data-video="videos/smart-sort.mp4" data-poster="videos/smart-sort.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Smart Sort</h3></div></div>
+          <div class="tile" data-video="videos/beat-and-focus.mp4" data-poster="videos/beat-and-focus.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Beat &amp; Focus</h3></div></div>
+        </div>
+      </div>
+      <div class="sblock reveal">
+        <div class="sb-copy">
+          <div class="sb-num">04</div>
+          <div class="sb-head"><h3>Faceless 3D Animation</h3> <span class="tag new" style="font-size:9.5px">new</span><span class="price-chip">₹149</span></div>
+          <p>Four finished scene specs that render themselves: a UPI tap-to-pay animation, a 3D maps route by day, the same route at night, and a night-highway overtake ending on a hero title card.</p>
+          <ul class="feat"><li>No footage</li><li>No stock assets</li><li>60 fps MP4</li><li>Sound included</li></ul>
+        </div>
+        <div class="sb-rail">
+          <div class="tile" data-video="videos/upi-tap-to-pay.mp4" data-poster="videos/upi-tap-to-pay.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>UPI tap to pay</h3></div></div>
+          <div class="tile" data-video="videos/maps-route.mp4" data-poster="videos/maps-route.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>3D maps route</h3></div></div>
+          <div class="tile" data-video="videos/night-drive.mp4" data-poster="videos/night-drive.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Night drive</h3></div></div>
+          <div class="tile" data-video="videos/digitalaim360-launch.mp4" data-poster="videos/digitalaim360-launch.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Brand launch</h3></div></div>
+        </div>
+      </div>
+      <div class="sblock reveal">
+        <div class="sb-copy">
+          <div class="sb-num">05</div>
+          <div class="sb-head"><h3>Cinematic Film</h3><span class="price-chip">₹149</span></div>
+          <p>Narrated documentary-style films built entirely from code. One camera glides across photos, documents, maps and big numbers, and every stamp and figure lands on the narrator's word.</p>
+          <ul class="feat"><li>Voiceover</li><li>Burned-in captions</li><li>Archive imagery</li><li>Score + SFX</li></ul>
+        </div>
+        <div class="sb-rail">
+          <div class="tile" data-video="videos/kakori-documentary.mp4" data-poster="videos/kakori-documentary.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Kakori — Hindi</h3></div></div>
+          <div class="tile" data-video="videos/mughal-reel.mp4" data-poster="videos/mughal-reel.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Mughal era</h3></div></div>
+        </div>
+      </div>
+      <div class="sblock reveal">
+        <div class="sb-copy">
+          <div class="sb-num">06</div>
+          <div class="sb-head"><h3>Minimal Motion</h3><span class="price-chip">₹149</span></div>
+          <p>The clean white-canvas reel look — big black titles appearing word by word with your voice, one accent colour, and line-art that acts out what you say. Works from a script alone.</p>
+          <ul class="feat"><li>9:16 reel</li><li>Word-by-word titles</li><li>Line-art illustration</li><li>Hindi + Hinglish</li></ul>
+        </div>
+        <div class="sb-rail">
+          <div class="tile" data-video="videos/minimal-motion-services.mp4" data-poster="videos/minimal-motion-services.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Agency services</h3></div></div>
+          <div class="tile" data-video="videos/brand-manthan.mp4" data-poster="videos/brand-manthan.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Brand Manthan</h3></div></div>
+        </div>
+      </div>
+      <div class="sblock reveal">
+        <div class="sb-copy">
+          <div class="sb-num">07</div>
+          <div class="sb-head"><h3>Revision Desk</h3><span class="price-chip">₹149</span></div>
+          <p>Pin timestamped notes on the finished video, copy the list, paste it back. Claude re-renders only that part — and the video never leaves your computer.</p>
+          <ul class="feat"><li>Works offline</li><li>Timestamped notes</li><li>One-click copy</li><li>Client feedback</li></ul>
+        </div>
+        <div class="sb-rail">
+          <div class="tile" data-video="videos/revision-desk.mp4" data-poster="videos/revision-desk.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Review flow</h3></div></div>
+        </div>
+      </div>
+      <div class="card sk-cta reveal">
+        <h3 style="font-size:22px;letter-spacing:-.02em">All seven, ₹699.</h3>
+        <p>Bought one by one, that is ₹1,043. Take the pack and keep ₹344 — plus every style we add later, free.</p>
+        <a href="#oneonone" data-plan="1" class="btn btn-primary pick" style="margin-top:6px">Get the pack →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Pricing</div>
+      <h2>Pick what you need.</h2>
+      <p class="lede">One payment, lifetime access. Less than what a single editor charges for one reel.</p>
+    </div>
+    <div class="tiers">
+      <div class="card tier reveal">
+        <div class="tier-name">Single skill</div>
+        <div class="amt-sm">₹149</div>
+        <p class="tier-sub">Pick any one of the seven.</p>
+        <ul class="incl">
+          <li>One complete editing skill</li>
+          <li>All scripts, fonts and sounds</li>
+          <li>Setup guide</li>
+          <li>Lifetime access</li>
+        </ul>
+        <a href="#oneonone" data-plan="2" class="btn btn-ghost pick" style="width:100%;justify-content:center;margin-top:20px">Choose a skill</a>
+      </div>
+
+      <div class="card tier featured reveal">
+        <div class="ribbon">Most popular</div>
+        <div class="tier-name">All 7 skills</div>
+        <div class="amt-sm"><s>₹1,043</s>₹699</div>
+        <p class="tier-sub">The whole pack, one download.</p>
+        <ul class="incl">
+          <li>All seven skills, no exceptions</li>
+          <li>Apple Style, Talking Head, Motion Design</li>
+          <li>Faceless 3D, Cinematic Film, Minimal Motion</li>
+          <li>Revision Desk review tool</li>
+          <li>Every future style free</li>
+          <li>Client work allowed</li>
+        </ul>
+        <a href="#oneonone" id="buy" data-plan="1" class="btn btn-primary pick" style="width:100%;justify-content:center;margin-top:20px">Get everything →</a>
+      </div>
+
+      <div class="card tier reveal">
+        <div class="tier-name">1-to-1 setup</div>
+        <div class="amt-sm">₹999</div>
+        <p class="tier-sub">All 7 skills + I set them up with you.</p>
+        <ul class="incl">
+          <li>Everything in the ₹699 pack</li>
+          <li>Live Google Meet session</li>
+          <li>Full Claude setup on your machine</li>
+          <li>We edit your first reel together</li>
+          <li>Lifetime updates on every skill</li>
+          <li>WhatsApp community — support whenever you need it</li>
+        </ul>
+        <a href="#oneonone" data-plan="0" class="btn btn-ghost pick" style="width:100%;justify-content:center;margin-top:20px">See what's covered</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="oneonone" class="light">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Done with you</div>
+      <h2>Book a 1-to-1 setup call.</h2>
+      <p class="lede">Most people do not get stuck on the editing. They get stuck on the setup. So we do it together, live, until your first reel is rendered and sitting on your desktop.</p>
+    </div>
+
+    <div class="duo">
+      <div class="card reveal">
+        <h3 style="font-size:19px">What happens on the call</h3>
+        <ul class="incl" style="margin-top:16px">
+          <li>All 7 skills handed over before we start</li>
+          <li>Claude installed and configured on your machine</li>
+          <li>Every skill loaded and tested, one by one</li>
+          <li>We take your raw footage and edit a reel end to end</li>
+          <li>Revision Desk walkthrough so you can give notes like a pro</li>
+          <li>Every question answered while we are still on the call</li>
+        </ul>
+      </div>
+      <div class="card reveal">
+        <h3 style="font-size:19px">What you keep afterwards</h3>
+        <ul class="incl" style="margin-top:16px">
+          <li>All seven skills, yours for good</li>
+          <li>Lifetime updates — every new skill lands free</li>
+          <li>WhatsApp community access, for support whenever you need it</li>
+          <li>The full setup guide and prompt library</li>
+        </ul>
+        <div class="price-row">
+          <div><div class="eyebrow" style="justify-content:flex-start">One session</div><div class="amt" style="margin-top:6px">₹999</div></div>
+          <p style="color:var(--mute-l);font-size:13.5px;margin:0;text-align:right;max-width:200px">Skills included — so the call itself effectively costs ₹300.<br>Google Meet, at your convenience.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card form-card reveal">
+      <div class="eyebrow" style="justify-content:flex-start">Book your slot</div>
+      <h3 style="font-size:26px;letter-spacing:-.02em;margin:10px 0 4px">Fill this in — it reaches us on WhatsApp.</h3>
+      <p style="color:var(--mute-l);font-size:14.5px;margin:0 0 22px">No account, no payment gateway in between. Your details open straight in a WhatsApp chat and we confirm the slot from there.</p>
+
+      <div class="form-grid">
+        <label>Your name<input id="f-name" type="text" placeholder="Ankur Sagar" autocomplete="name"></label>
+        <label>WhatsApp number<input id="f-phone" type="tel" placeholder="98XXXXXXXX" autocomplete="tel"></label>
+        <label>What do you want?
+          <select id="f-plan">
+            <option>1-to-1 setup call — ₹999 (all 7 skills included)</option>
+            <option>All 7 skills — ₹699</option>
+            <option>Single skill — ₹149</option>
+          </select>
+        </label>
+        <label>Preferred day &amp; time<input id="f-when" type="text" placeholder="Sunday evening, after 7pm"></label>
+        <label class="full">Anything we should know? <span class="opt">optional</span>
+          <textarea id="f-msg" rows="3" placeholder="I make reels for my clients and want the Apple style set up first."></textarea></label>
+      </div>
+
+      <div class="form-foot">
+        <button type="button" class="btn btn-primary" id="f-send">Send on WhatsApp →</button>
+        <span id="f-err" class="form-err"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:90px">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="eyebrow">FAQ</div><h2>Questions</h2></div>
+    <div class="faq-list">
+      <details><summary>What exactly do I get?</summary><p>One zip with all seven skills — every engine script, font and sound library they need — plus a 9-page setup guide covering installation, a copy-paste prompt library and troubleshooting.</p></details>
+      <details><summary>Can I buy just one skill?</summary><p>Yes, any single skill is ₹149. But seven bought individually comes to ₹1,043, and the full pack is ₹699 — so most people take everything.</p></details>
+      <details><summary>What is a skill, exactly?</summary><p>A folder of instructions Claude reads before it starts editing. It carries the whole style — the cuts, the caption timing, the graphics vocabulary, the sound — so you never have to describe the look again.</p></details>
+      <details><summary>How hard is the installation?</summary><p>Two pastes. The first unpacks the skills into Claude's skills folder and verifies them; the second installs ffmpeg, Python and Playwright. That second one takes 15 to 25 minutes and only ever runs once per machine. You type <span class="mono-i">/skills</span> to confirm all seven are loaded.</p></details>
+      <details><summary>Do I have to run terminal commands?</summary><p>No. Every step is written as a plain sentence you paste into Claude Code. The guide gives you the exact wording, so nothing is typed into PowerShell by hand.</p></details>
+      <details><summary>Do I need Claude Code?</summary><p>Yes. The skills run through Claude Code, so you need a Claude plan that includes it.</p></details>
+      <details><summary>Do I need editing experience?</summary><p>None. Claude handles the cutting, the captions and the graphics. You bring the footage and name the style.</p></details>
+      <details><summary>What happens in the 1-to-1 setup call?</summary><p>We meet on Google Meet. You get all seven skills, I install and configure Claude on your machine, load every skill, and then we edit one of your reels together from start to finish. ₹999, skills included.</p></details>
+      <details><summary>Is there support after I buy?</summary><p>Everyone who books the ₹999 setup gets WhatsApp community access — ask a question whenever something comes up, not just on the day of the call. Lifetime updates are included too, so every new skill we add is yours.</p></details>
+      <details><summary>Can I change colours, fonts or text?</summary><p>Yes, in plain language. Tell Claude to make the orange blue or the title bigger, and it rebuilds that part.</p></details>
+      <details><summary>Do I get updates?</summary><p>Yes, free. Every new skill and improvement goes into your library — just download again from the same link.</p></details>
+      <details><summary>Can I use this for client work?</summary><p>Absolutely. Make and sell videos for your clients all you like. You just cannot resell or share the skill files themselves.</p></details>
+      <details><summary>What if the output gets something wrong?</summary><p>Open Revision Desk, pin a note at the exact second, and paste the list back. Claude re-renders only that part. Always review the final video before it goes out.</p></details>
+      <details><summary>Which model works best?</summary><p>Opus 5.5 is what we recommend — the motion graphics and timing come out cleanest on it.</p></details>
+      <details><summary>Do you offer refunds?</summary><p>This is a digital product, so all sales are final. If anything is unclear, message us on WhatsApp before you buy and we will walk you through a full demo.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="get" style="padding-top:20px">
+  <div class="wrap">
+    <div class="card price-card reveal">
+      <div class="eyebrow" style="justify-content:center">Last word</div>
+      <h2 style="font-size:36px">Seven skills. ₹699.</h2>
+      <p style="color:var(--mute);font-size:15px;max-width:460px;margin:14px auto 0">You have already spent more than this on a single edit that took three days to come back. This one takes minutes, and it never says no.</p>
+      <div class="hero-cta" style="margin-top:26px">
+        <a href="#oneonone" data-plan="1" class="btn btn-primary pick">Get all 7 — ₹699 →</a>
+        <a href="https://wa.me/917827222070" target="_blank" rel="noopener" class="btn btn-ghost">Ask on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div>
+        <div class="brand" style="font-size:19px">Digital Aim <span>360</span></div>
+        <p style="color:var(--mute);font-size:14px;max-width:280px;margin-top:10px">Video editing with Claude — no editor, no timeline, no waiting.</p>
+      </div>
+      <div><h4>Skills</h4>
+        <a href="#skills">Apple Style</a><a href="#skills">Talking Head</a><a href="#skills">Motion Design</a><a href="#skills">Faceless 3D</a></div>
+      <div><h4>Product</h4>
+        <a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#oneonone">1-to-1 setup</a><a href="#faq">FAQ</a></div>
+      <div><h4>Contact</h4>
+        <a href="https://wa.me/917827222070" target="_blank" rel="noopener">WhatsApp — DMs open</a>
+        <a href="mailto:digitalaim360@gmail.com">digitalaim360@gmail.com</a>
+        <a href="https://instagram.com/digitalaim360" target="_blank" rel="noopener">@digitalaim360</a></div>
+    </div>
+    <div class="f-bot"><span>© 2026 Digital Aim 360</span><a href="#top">Back to top ↑</a></div>
+  </div>
+</footer>
+
+<script>
+addEventListener('scroll',function(){
+  var h=document.documentElement;
+  var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;
+  document.getElementById('bar').style.width=p+'%';
+},{passive:true});
+
+/* ---- sample reels ----------------------------------------
+   Put your .mp4 files next to this page (a videos/ folder is
+   easiest), then fill in data-video="" on the tiles above.
+   Example: data-video="videos/upi-tap-to-pay.mp4"
+   Optional: data-poster="videos/upi-tap-to-pay.jpg"
+   Leave it empty and that tile keeps the placeholder.
+----------------------------------------------------------- */
+document.querySelectorAll('[data-video]').forEach(function(host){
+  var src=(host.getAttribute('data-video')||'').trim();
+  if(!src) return;
+  var box=host.querySelector('.ph')||host;
+  var v=document.createElement('video');
+  v.src=src; v.muted=true; v.loop=true; v.playsInline=true;
+  v.setAttribute('playsinline',''); v.setAttribute('muted','');
+  v.preload='metadata';
+  var poster=(host.getAttribute('data-poster')||'').trim();
+  if(poster) v.poster=poster;
+  v.addEventListener('loadedmetadata',function(){
+    if(!v.videoWidth||!v.videoHeight) return;
+    box.style.aspectRatio=v.videoWidth+' / '+v.videoHeight;
+    if(v.videoWidth>v.videoHeight){ host.classList.add('wide'); }
+  });
+  box.appendChild(v); box.classList.add('has-video');
+});
+
+var vids=document.querySelectorAll('.ph video, .phone video');
+if(vids.length){
+  var vio=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){ e.target.play().catch(function(){}); }
+      else { e.target.pause(); }
+    });
+  },{threshold:.25});
+  vids.forEach(function(v){ vio.observe(v); });
+}
+
+var sendBtn=document.getElementById('f-send');
+if(sendBtn){
+  sendBtn.addEventListener('click',function(){
+    var name=document.getElementById('f-name'),
+        phone=document.getElementById('f-phone'),
+        plan=document.getElementById('f-plan').value,
+        when=document.getElementById('f-when').value.trim(),
+        msg=document.getElementById('f-msg').value.trim(),
+        err=document.getElementById('f-err'),
+        bad=false;
+    [name,phone].forEach(function(el){
+      if(!el.value.trim()){ el.classList.add('bad'); bad=true; } else { el.classList.remove('bad'); }
+    });
+    if(bad){ err.textContent='Name and WhatsApp number are needed.'; return; }
+    err.textContent='';
+    var lines=['Hi Digital Aim 360 — I want to book this:','','Plan: '+plan,'Name: '+name.value.trim(),'WhatsApp: '+phone.value.trim()];
+    if(when){ lines.push('Preferred time: '+when); }
+    if(msg){ lines.push('','Note: '+msg); }
+    window.open('https://wa.me/917827222070?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
+  });
+  ['f-name','f-phone'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',function(){ this.classList.remove('bad'); });
+  });
+}
+
+/* ============================================================
+   PAYMENT LINKS — paste your SuperProfile checkout URLs here.
+   Leave a link as "" and that button falls back to the
+   WhatsApp booking form instead. Nothing else to change.
+   ============================================================ */
+var LINKS = {
+  call999:   "",   // 1-to-1 setup call, Rs 999
+  pack699:   "",   // All 7 skills, Rs 699
+  single149: ""    // Single skill, Rs 149
+};
+
+var PLAN_KEY = ['call999','pack699','single149'];
+
+document.querySelectorAll('.pick').forEach(function(a){
+  var idx = parseInt(a.getAttribute('data-plan'),10) || 0;
+  var url = LINKS[PLAN_KEY[idx]];
+  if(url){
+    a.setAttribute('href', url);
+    a.setAttribute('target','_blank');
+    a.setAttribute('rel','noopener');
+  } else {
+    a.addEventListener('click',function(){
+      var sel=document.getElementById('f-plan');
+      if(sel){ sel.selectedIndex=idx; }
+    });
+  }
+});
+
+var mq=document.getElementById('mq');
+mq.innerHTML=mq.innerHTML+mq.innerHTML;
+
+var io=new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(function(el,i){ el.style.transitionDelay=(i%3*70)+'ms'; io.observe(el); });
+</script>
+</body>
+</html>

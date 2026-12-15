@@ -1,0 +1,21 @@
+# Digital Aim 360 — cache rules
+# HTML is never cached, so an updated index.html shows up immediately.
+# Videos and images are cached hard, because their filenames never change.
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+  </FilesMatch>
+
+  <FilesMatch "\.(mp4|jpg|jpeg|png|webp|svg|ico|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType video/mp4 "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+</IfModule>
