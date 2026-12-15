@@ -535,7 +535,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
           <a href="#oneonone" data-plan="2" class="btn btn-ghost pick sb-buy">Get this skill — ₹149</a>
         </div>
         <div class="sb-rail">
-          <div class="tile" data-video="videos/revision-desk.mp4" data-poster="videos/revision-desk.jpg"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Review flow</h3></div></div>
+          <div class="tile" data-video="videos/revision-desk.mp4" data-poster="videos/revision-desk.jpg" data-noaudio="1"><div class="ph"><div class="shine"></div></div><div class="foot"><h3>Review flow</h3></div></div>
         </div>
       </div>
       <div class="card sk-cta reveal">
@@ -763,7 +763,8 @@ function mountVideo(host){
   box.appendChild(v);
   box.classList.add('has-video');
 
-  // sound toggle
+  // sound toggle (skipped for clips with no audio track)
+  if(host.getAttribute('data-noaudio')){ playIO.observe(v); return; }
   var btn=document.createElement('button');
   btn.type='button'; btn.className='sound'; btn.textContent=ICON_MUTE;
   btn.title='Sound on';
