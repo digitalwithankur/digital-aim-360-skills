@@ -739,6 +739,12 @@ addEventListener('scroll',function(){
 ----------------------------------------------------------- */
 var LBL_OFF='Unmute', LBL_ON='Mute';
 
+/* Bump this whenever a file inside videos/ is replaced.
+   Videos are cached for a year, so the same filename would
+   otherwise keep serving the old clip. */
+var MEDIA_V='2';
+function ver(u){ return u ? u + (u.indexOf('?')<0 ? '?v='+MEDIA_V : '') : u; }
+
 function mountVideo(host){
   var src=(host.getAttribute('data-video')||'').trim();
   if(!src || host.dataset.mounted) return;
@@ -746,11 +752,11 @@ function mountVideo(host){
   var isTile=host.classList.contains('tile');
   var box=host.querySelector('.ph')||host;
   var v=document.createElement('video');
-  v.src=src; v.muted=true; v.loop=true; v.playsInline=true;
+  v.src=ver(src); v.muted=true; v.loop=true; v.playsInline=true;
   v.setAttribute('playsinline',''); v.setAttribute('muted','');
   v.preload='metadata';
   var poster=(host.getAttribute('data-poster')||'').trim();
-  if(poster) v.poster=poster;
+  if(poster) v.poster=ver(poster);
 
   // tiles follow the clip's real shape; hero frames stay 9:16
   if(isTile){
