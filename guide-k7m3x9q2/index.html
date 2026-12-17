@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Claude Video Editing Skills — Setup Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#09090b; --ink2:#141418; --line:#26262b;
+  --brand:#FF4D00; --brand-soft:rgba(255,77,0,.09);
+  --fg:#15151a; --mute:#6a6a74; --rule:#e3e3e8; --paper:#fff; --tint:#f6f6f8;
+  --sans:"Geist",ui-sans-serif,system-ui,sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+  --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+}
+@page{ size:A4; margin:16mm 15mm 18mm; }
+@page:first{ margin:0; }
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--fg);font-size:10.3pt;line-height:1.58;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,h4{margin:0;letter-spacing:-.02em}
+p{margin:0 0 9pt}
+code{font-family:var(--mono);font-size:.88em;background:var(--tint);border:1px solid var(--rule);
+  border-radius:4px;padding:1px 4px;white-space:nowrap}
+.page-break{break-after:page}
+.avoid{break-inside:avoid}
+
+/* ---------- cover ---------- */
+.cover{position:relative;height:297mm;width:210mm;background:var(--ink);color:#f4f3ef;
+  overflow:hidden;break-after:page;padding:28mm 22mm}
+.cover::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(70% 45% at 50% 0%, rgba(255,77,0,.34), transparent 65%),
+             radial-gradient(60% 40% at 10% 100%, rgba(255,77,0,.14), transparent 70%)}
+.cover > *{position:relative}
+.c-brand{font-weight:700;font-size:12pt;letter-spacing:-.02em}
+.c-brand span{color:var(--brand)}
+.c-eyebrow{font-family:var(--mono);font-size:8pt;letter-spacing:.24em;text-transform:uppercase;
+  color:var(--brand);margin-top:62mm}
+.cover h1{font-size:40pt;line-height:1.02;font-weight:600;margin-top:6mm;max-width:150mm}
+.cover h1 em{font-family:var(--serif);font-style:italic;color:var(--brand);font-weight:400;display:block}
+.c-sub{color:#a3a1aa;font-size:11pt;max-width:120mm;margin-top:8mm;line-height:1.55}
+.c-meta{position:absolute;left:22mm;right:22mm;bottom:22mm;display:flex;justify-content:space-between;
+  align-items:flex-end;font-family:var(--mono);font-size:8pt;letter-spacing:.1em;
+  text-transform:uppercase;color:#7d7b84;border-top:1px solid #2a2a30;padding-top:5mm}
+.c-chips{display:flex;gap:4mm;margin-top:12mm;flex-wrap:wrap}
+.c-chips span{border:1px solid #33333a;border-radius:999px;padding:2.4mm 5mm;font-size:8.5pt;color:#cfcdd4}
+
+/* ---------- running heads ---------- */
+.sec{break-before:page}
+.sec-top{display:flex;justify-content:space-between;align-items:baseline;
+  border-bottom:1.5px solid var(--ink);padding-bottom:3mm;margin-bottom:8mm}
+.sec-num{font-family:var(--mono);font-size:8pt;letter-spacing:.2em;color:var(--brand)}
+.sec-top h2{font-size:21pt;font-weight:600}
+.lede{font-size:11pt;color:var(--mute);max-width:150mm;margin-bottom:8mm}
+
+/* ---------- blocks ---------- */
+.prompt{background:var(--ink2);color:#e9e8e4;border-radius:3mm;padding:6mm 6.5mm;
+  font-family:var(--mono);font-size:8.4pt;line-height:1.72;white-space:pre-wrap;
+  margin:4mm 0 6mm;border-left:3px solid var(--brand);break-inside:avoid}
+.prompt .pl{display:block;font-size:7.4pt;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--brand);margin-bottom:3.5mm}
+.note{border-left:3px solid var(--brand);background:var(--brand-soft);padding:4mm 5mm;
+  border-radius:0 2mm 2mm 0;margin:5mm 0;font-size:9.6pt;break-inside:avoid}
+.note b{display:block;margin-bottom:1mm}
+.warn{border-left:3px solid #c0392b;background:#fdf1ef;padding:4mm 5mm;border-radius:0 2mm 2mm 0;
+  margin:5mm 0;font-size:9.6pt;break-inside:avoid}
+.warn b{display:block;margin-bottom:1mm;color:#9c2d1f}
+
+table{width:100%;border-collapse:collapse;margin:4mm 0 6mm;font-size:9.4pt;break-inside:avoid}
+th{text-align:left;font-family:var(--mono);font-size:7.6pt;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--mute);border-bottom:1px solid var(--ink);padding:0 3mm 2.5mm 0;font-weight:500}
+td{border-bottom:1px solid var(--rule);padding:3mm 3mm 3mm 0;vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+.t-skill{font-family:var(--mono);font-size:8.6pt;color:var(--brand)}
+
+.steps{counter-reset:s}
+.step{display:grid;grid-template-columns:13mm 1fr;gap:5mm;margin-bottom:9mm}
+.step h3{break-after:avoid}
+.step .n{font-family:var(--mono);font-size:19pt;color:var(--brand);line-height:1;letter-spacing:-.04em}
+.step h3{font-size:13pt;margin-bottom:2.5mm}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:5mm 0}
+.card{border:1px solid var(--rule);border-radius:3mm;padding:5mm;break-inside:avoid}
+.card h4{font-size:10.4pt;margin-bottom:2mm}
+.card p{font-size:9.3pt;color:var(--mute);margin:0}
+
+.fix{border-top:1px solid var(--rule);padding:5mm 0;break-inside:avoid}
+.fix h4{font-size:10.6pt;margin-bottom:2mm}
+.fix p{font-size:9.6pt;margin-bottom:4pt}
+.fix:last-child{border-bottom:1px solid var(--rule)}
+
+ul,ol{margin:0 0 9pt;padding-left:5mm}
+li{margin-bottom:2.2mm}
+.tight li{margin-bottom:1mm}
+figure{margin:6mm 0;break-inside:avoid}
+figcaption{font-size:8.4pt;color:var(--mute);margin-top:2.5mm;font-family:var(--mono);
+  letter-spacing:.06em}
+.end{background:var(--ink);color:#f4f3ef;border-radius:3mm;padding:9mm;margin-top:8mm;break-inside:avoid}
+.end h3{font-size:14pt;margin-bottom:3mm}
+.end p{color:#a3a1aa;font-size:9.8pt}
+.end a{color:var(--brand);text-decoration:none}
+
+/* ================= SCREEN ================= */
+@media screen{
+  body{font-size:16.5px;line-height:1.68;background:#fff}
+  .cover{width:auto;height:auto;padding:64px 28px 56px;break-after:auto}
+  .c-eyebrow{margin-top:40px}
+  .cover h1{font-size:clamp(32px,7.4vw,56px);max-width:none}
+  .c-sub{font-size:17px;max-width:620px}
+  .c-chips span{font-size:13px;padding:7px 15px}
+  .c-meta{position:static;margin-top:48px;font-size:11.5px;flex-wrap:wrap;gap:10px;padding-top:20px}
+  .dl{display:inline-flex;align-items:center;gap:9px;margin-top:28px;background:var(--brand);
+    color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:999px}
+
+  .sec{break-before:auto;max-width:780px;margin:0 auto;padding:52px 24px 8px;border-top:1px solid var(--rule)}
+  .sec:first-of-type{border-top:none}
+  .sec-top{padding-bottom:12px;margin-bottom:26px}
+  .sec-top h2{font-size:clamp(24px,5vw,32px)}
+  .sec-num{font-size:12px}
+  .lede{font-size:17.5px;margin-bottom:26px;max-width:none}
+  p{margin:0 0 14px}
+  h3{font-size:19px!important}
+  .step{grid-template-columns:44px 1fr;gap:16px;margin-bottom:34px}
+  .step .n{font-size:26px}
+  .prompt{font-size:13px;padding:20px 20px;border-radius:12px;margin:16px 0 22px;
+    overflow-x:auto;border-left-width:4px}
+  .prompt .pl{font-size:11px;margin-bottom:12px}
+  .note,.warn{padding:16px 18px;margin:20px 0;font-size:15.5px;border-radius:0 10px 10px 0}
+  table{font-size:15px;display:block;overflow-x:auto;white-space:nowrap;margin:18px 0 24px}
+  table td,table th{white-space:normal;min-width:120px}
+  th{font-size:11.5px;padding:0 14px 10px 0}
+  td{padding:12px 14px 12px 0}
+  .cards{grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+  .card{border-radius:12px;padding:20px}
+  .card p{font-size:15px}
+  .fix{padding:20px 0}
+  .fix p{font-size:15.5px}
+  figure{margin:24px 0}
+  figcaption{font-size:12.5px;margin-top:10px}
+  ul,ol{padding-left:22px}
+  li{margin-bottom:7px}
+  code{font-size:.9em;white-space:normal;word-break:break-word}
+  .end{border-radius:14px;padding:30px;margin:30px 0 20px}
+  .end h3{font-size:22px!important}
+  .end p{font-size:15.5px}
+  .foot-note{max-width:780px;margin:0 auto;padding:30px 24px 60px;color:var(--mute);font-size:14px;
+    border-top:1px solid var(--rule)}
+  .foot-note a{color:var(--brand)}
+}
+@media screen and (max-width:620px){
+  .cover{padding:44px 20px 40px}
+  .sec{padding:40px 20px 6px}
+  .cards{grid-template-columns:1fr}
+  .step{grid-template-columns:34px 1fr;gap:12px}
+  .prompt{font-size:12px;padding:16px}
+}
+
+@media screen{
+  .prompt{position:relative;padding-top:44px}
+  .cp{position:absolute;right:12px;top:10px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.18);color:#e9e8e4;font-family:var(--sans);
+    font-size:12px;font-weight:500;padding:6px 12px;border-radius:999px;cursor:pointer;
+    transition:.18s;z-index:2}
+  .cp:hover{background:rgba(255,255,255,.18)}
+  .cp.done{background:var(--brand);border-color:var(--brand);color:#fff}
+}
+@media print{ .cp{display:none} }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="c-brand">Digital Aim <span>360</span></div>
+  <div class="c-eyebrow">Setup Guide · v1.0</div>
+  <h1>Claude Video Editing Skills.<em>From zip to first reel.</em></h1>
+  <p class="c-sub">Everything you need to install the seven skills, render your first video, and fix the three things that usually go wrong on Windows.</p>
+  <div class="c-chips">
+    <span>7 skills</span><span>~25 min setup</span><span>No terminal commands</span><span>Windows</span>
+  </div>
+  <a class="dl" href="Claude-Video-Editing-Skills-Setup-Guide.pdf" download>Download as PDF ↓</a>
+  <div class="c-meta">
+    <div>skills.digitalaim360.com</div>
+    <div>WhatsApp +91 78272 22070</div>
+  </div>
+</section>
+
+<!-- ============ 1. WHAT YOU NEED ============ -->
+<section class="sec" style="break-before:avoid">
+  <div class="sec-top"><h2>What you need</h2><div class="sec-num">01</div></div>
+  <p class="lede">A Windows laptop with Claude Code installed, about 10 GB free disk space, and an internet connection. Everything below is typed into Claude Code — you never run a terminal or PowerShell command by hand.</p>
+
+  <table>
+    <thead><tr><th style="width:34%">Requirement</th><th style="width:42%">Why</th><th>Installed by</th></tr></thead>
+    <tbody>
+      <tr><td><b>Claude Code</b></td><td>Runs the skills</td><td>You, before starting</td></tr>
+      <tr><td><b>Node.js 18+</b></td><td>Render engines, Playwright, Remotion</td><td>Step 2</td></tr>
+      <tr><td><b>Python 3</b></td><td>Audio synthesis, face tracking, captions</td><td>Step 2</td></tr>
+      <tr><td><b>ffmpeg + ffprobe</b></td><td>Video encoding and inspection</td><td>Step 2</td></tr>
+      <tr><td><b>Playwright + Chromium</b></td><td>Renders animation frames</td><td>Step 2</td></tr>
+      <tr><td><b>my-skills.zip</b></td><td>The seven skills</td><td>Your download link</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note"><b>One extra download, once</b>
+  The first render on a new machine also pulls a speech-to-text model of roughly 480 MB. It happens once and never again.</div>
+</section>
+
+<!-- ============ 2. INSTALL ============ -->
+<section class="sec">
+  <div class="sec-top"><h2>Installation</h2><div class="sec-num">02</div></div>
+  <p class="lede">Three steps. Two of them are a paste. Budget 25 minutes, most of it waiting for downloads.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="n">01</div>
+      <div>
+        <h3>Install the skills</h3>
+        <p>Put <code>my-skills.zip</code> in your Downloads folder. Open Claude Code, start a new session, and select <b>your home folder</b> — for example <code>C:\Users\Ankur</code>. Not Downloads: the skills get written somewhere else entirely.</p>
+        <div class="prompt"><span class="pl">Paste into Claude Code</span>My Downloads folder has my-skills.zip. It contains Claude Code skills that I want
+installed as personal skills on this machine. Windows.
+
+First, tell me the full path of my home folder.
+
+Then extract the zip into &lt;home&gt;\.claude\skills\ so that each skill folder sits
+directly there, like &lt;home&gt;\.claude\skills\&lt;skill-name&gt;\SKILL.md. Create the
+.claude\skills folders if they do not exist.
+
+Important: if extraction creates an extra wrapper folder (for example a folder
+named my-skills), remove that level and move its contents up, so there is never
+more than one folder between .claude\skills and SKILL.md.
+
+When done, verify that every skill folder has SKILL.md immediately inside it, and
+show me a list with the file count for each skill.</div>
+        <p>Approve the file operations when Claude asks. Then <b>restart Claude Code</b> — new skills are only picked up on a fresh session.</p>
+      </div>
+    </div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 680 230" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Geist Mono, monospace">
+      <rect x="0" y="0" width="320" height="230" rx="10" fill="#f3faf4" stroke="#bfe3c6"/>
+      <rect x="360" y="0" width="320" height="230" rx="10" fill="#fdf1ef" stroke="#f0c3bb"/>
+      <circle cx="26" cy="26" r="9" fill="#2e9e4f"/><path d="M22 26l3 3 6-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <text x="44" y="30" font-size="12" fill="#1d6b35" font-weight="600">RIGHT</text>
+      <circle cx="386" cy="26" r="9" fill="#c0392b"/><path d="M382 22l8 8M390 22l-8 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="404" y="30" font-size="12" fill="#9c2d1f" font-weight="600">WRONG</text>
+
+      <text x="22" y="66" font-size="11.5" fill="#15151a">.claude\</text>
+      <text x="40" y="90" font-size="11.5" fill="#15151a">skills\</text>
+      <text x="58" y="114" font-size="11.5" fill="#15151a">apple-style-short-form\</text>
+      <text x="76" y="138" font-size="11.5" fill="#FF4D00" font-weight="600">SKILL.md</text>
+      <text x="58" y="162" font-size="11.5" fill="#15151a">talking-head-style\</text>
+      <text x="76" y="186" font-size="11.5" fill="#FF4D00" font-weight="600">SKILL.md</text>
+      <text x="22" y="212" font-size="10" fill="#6a6a74" font-family="Geist, sans-serif">One folder between skills\ and SKILL.md</text>
+
+      <text x="382" y="66" font-size="11.5" fill="#15151a">.claude\</text>
+      <text x="400" y="90" font-size="11.5" fill="#15151a">skills\</text>
+      <text x="418" y="114" font-size="11.5" fill="#c0392b" font-weight="600">my-skills\</text>
+      <text x="436" y="138" font-size="11.5" fill="#15151a">apple-style-short-form\</text>
+      <text x="454" y="162" font-size="11.5" fill="#15151a">SKILL.md</text>
+      <text x="382" y="212" font-size="10" fill="#9c2d1f" font-family="Geist, sans-serif">Extra wrapper folder — skills will not load</text>
+    </svg>
+    <figcaption>Fig. 1 — The folder shape that decides whether anything works</figcaption>
+  </figure>
+
+  <div class="steps">
+    <div class="step">
+      <div class="n">02</div>
+      <div>
+        <h3>Install the dependencies</h3>
+        <p>Same session, next paste. This one takes <b>15 to 25 minutes</b> and downloads several hundred megabytes. It runs once per machine, never again.</p>
+        <div class="prompt"><span class="pl">Paste into Claude Code</span>Check whether this machine has ffmpeg, ffprobe, Python 3 with numpy, scipy,
+opencv-python-headless, soundfile and Pillow, and Node.js with playwright and its
+Chromium browser.
+
+Install whatever is missing. Tell me what you installed and what was already there.
+
+Then run a short test that actually launches Chromium through Playwright and
+imports every Python package, so we know the setup works and not just that the
+files exist.</div>
+        <p>If you are using <code>minimal-motion</code>, it also needs a Remotion project. That installs itself the first time you use the skill — another 5 to 10 minutes and about 500 MB, inside whichever folder you are working in.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="n">03</div>
+      <div>
+        <h3>Verify</h3>
+        <p>Type <code>/skills</code> in Claude Code. All seven should be listed:</p>
+        <ul class="tight">
+          <li><code>apple-style-short-form</code></li>
+          <li><code>cinematic-film</code></li>
+          <li><code>faceless-3d-animation</code></li>
+          <li><code>minimal-motion</code></li>
+          <li><code>motion-design-video</code></li>
+          <li><code>revision-desk</code></li>
+          <li><code>talking-head-style</code></li>
+        </ul>
+        <p>If one is missing, type <code>/reload-skills</code> and check again. Still missing means the folder shape is wrong — almost always the extra folder in Fig. 1.</p>
+        <div class="warn"><b>Check this one thing</b>
+        <code>apple-style-short-form</code> should contain <b>16 files, not 1</b>. If it holds only <code>SKILL.md</code>, its render scripts did not come across, and every render will rebuild the engine from scratch — costing 30 to 60 extra minutes each time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. DAILY WORKFLOW ============ -->
+<section class="sec">
+  <div class="sec-top"><h2>The daily workflow</h2><div class="sec-num">03</div></div>
+  <p class="lede">One new folder per video. This is the single rule that keeps everything working.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+        <path d="M0 0l6 4-6 4z" fill="#FF4D00"/></marker></defs>
+      <g font-family="Geist, sans-serif">
+        <rect x="2" y="34" width="118" height="62" rx="8" fill="#fff" stroke="#e3e3e8"/>
+        <text x="61" y="58" font-size="19" text-anchor="middle" fill="#FF4D00" font-family="Geist Mono, monospace">01</text>
+        <text x="61" y="78" font-size="11" text-anchor="middle" fill="#15151a">Empty folder</text>
+
+        <rect x="142" y="34" width="118" height="62" rx="8" fill="#fff" stroke="#e3e3e8"/>
+        <text x="201" y="58" font-size="19" text-anchor="middle" fill="#FF4D00" font-family="Geist Mono, monospace">02</text>
+        <text x="201" y="78" font-size="11" text-anchor="middle" fill="#15151a">Drop the clip in</text>
+
+        <rect x="282" y="34" width="118" height="62" rx="8" fill="#fff" stroke="#e3e3e8"/>
+        <text x="341" y="58" font-size="19" text-anchor="middle" fill="#FF4D00" font-family="Geist Mono, monospace">03</text>
+        <text x="341" y="78" font-size="11" text-anchor="middle" fill="#15151a">Open it in Claude</text>
+
+        <rect x="422" y="34" width="118" height="62" rx="8" fill="#fff" stroke="#e3e3e8"/>
+        <text x="481" y="58" font-size="19" text-anchor="middle" fill="#FF4D00" font-family="Geist Mono, monospace">04</text>
+        <text x="481" y="78" font-size="11" text-anchor="middle" fill="#15151a">One line, one skill</text>
+
+        <rect x="562" y="34" width="116" height="62" rx="8" fill="#09090b"/>
+        <text x="620" y="58" font-size="19" text-anchor="middle" fill="#FF4D00" font-family="Geist Mono, monospace">05</text>
+        <text x="620" y="78" font-size="11" text-anchor="middle" fill="#f4f3ef">Finished .mp4</text>
+
+        <line x1="122" y1="65" x2="138" y2="65" stroke="#FF4D00" stroke-width="1.6" marker-end="url(#a)"/>
+        <line x1="262" y1="65" x2="278" y2="65" stroke="#FF4D00" stroke-width="1.6" marker-end="url(#a)"/>
+        <line x1="402" y1="65" x2="418" y2="65" stroke="#FF4D00" stroke-width="1.6" marker-end="url(#a)"/>
+        <line x1="542" y1="65" x2="558" y2="65" stroke="#FF4D00" stroke-width="1.6" marker-end="url(#a)"/>
+        <text x="340" y="128" font-size="10.5" text-anchor="middle" fill="#6a6a74">The .mp4 lands in the same folder you started with</text>
+      </g>
+    </svg>
+    <figcaption>Fig. 2 — One video, one folder, start to finish</figcaption>
+  </figure>
+
+  <ol>
+    <li>Create an empty folder, for example <code>C:\Users\Ankur\Videos\Reels\reel-15-dec</code>.</li>
+    <li>If the video uses your own footage, copy the clip in. Give it a simple name with no spaces, such as <code>my-video.mp4</code>.</li>
+    <li>Open Claude Code, start a new session, and select that folder.</li>
+    <li>Send one line naming the skill and the topic.</li>
+    <li>Wait. The finished <code>.mp4</code> appears in the same folder.</li>
+  </ol>
+
+  <div class="warn"><b>Never select your home folder or the skills folder for a video</b>
+  A render writes hundreds of frame images and a <code>node_modules</code> folder into whatever folder is selected. Neither belongs in either place.</div>
+
+  <div class="note"><b>Revisions: stay put</b>
+  For changes to the same video, stay in the <b>same folder and the same session</b>. Claude reuses the rendered frames and re-renders only what changed. A new folder forces a full re-render.</div>
+</section>
+
+<!-- ============ 4. THE SEVEN SKILLS ============ -->
+<section class="sec">
+  <div class="sec-top"><h2>The seven skills</h2><div class="sec-num">04</div></div>
+  <p class="lede">Always start your message with the skill name. Several of these overlap, and naming one removes the guesswork.</p>
+
+  <table>
+    <thead><tr><th style="width:24%">Skill</th><th style="width:22%">Input</th><th style="width:34%">Output</th><th>Render time</th></tr></thead>
+    <tbody>
+      <tr><td class="t-skill">talking-head-style</td><td>Your talking-head footage</td><td>35–60 s vertical short, dark cinematic grade</td><td>20–30 min</td></tr>
+      <tr><td class="t-skill">apple-style-short-form</td><td>Your talking-head footage</td><td>Vertical short, bright Apple look, 3D takeover scenes</td><td>30–45 min</td></tr>
+      <tr><td class="t-skill">minimal-motion</td><td>Footage, voiceover, or script only</td><td>Vertical reel, white canvas, word-by-word titles, line art</td><td>20–40 min</td></tr>
+      <tr><td class="t-skill">motion-design-video</td><td>A written brief only</td><td>10–15 s faceless product video, 16:9 or 9:16</td><td>~1 min per second of video</td></tr>
+      <tr><td class="t-skill">faceless-3d-animation</td><td>One line naming the scene</td><td>8.5–15 s vertical animation with sound</td><td>15–25 min</td></tr>
+      <tr><td class="t-skill">cinematic-film</td><td>Topic, voiceover, images</td><td>Narrated documentary with SRT and credits</td><td>Varies with length</td></tr>
+      <tr><td class="t-skill">revision-desk</td><td>A finished video</td><td>A local review page for timestamped notes</td><td>None</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:12pt;margin:7mm 0 3mm">Three things worth knowing</h3>
+  <div class="cards">
+    <div class="card"><h4>minimal-motion speaks Hindi</h4><p>The only skill with real Hindi and Hinglish support. It takes a <code>--lang hi</code> flag and ships a separate file for fixing Hinglish caption spelling. Its built-in illustrations were drawn for a web-design reel — websites, search, losing customers, refunds, trust, contact, three-step processes.</p></div>
+    <div class="card"><h4>faceless-3d has exactly four scenes</h4><p>Wallet tap-to-pay or UPI payment, a 3D maps route by day, the same route at night, and a night highway drive with an overtake. Anything outside those four belongs to <code>motion-design-video</code>.</p></div>
+  </div>
+  <div class="card avoid"><h4>cinematic-film is the big one</h4><p>22 scripts, six of them adapted for Hindi, so Hindi narration works. You supply the voiceover file yourself from any text-to-speech tool.</p></div>
+</section>
+
+<!-- ============ 5. PROMPT LIBRARY ============ -->
+<section class="sec">
+  <div class="sec-top"><h2>Prompt library</h2><div class="sec-num">05</div></div>
+  <p class="lede">Each one is complete on its own. Replace the names and values, select the right folder first, and send.</p>
+
+  <div class="prompt"><span class="pl">Your own footage · dark cinematic look</span>talking-head-style skill se is video ki reel banao: my-video.mp4
+
+Captions Inter font me rakhna, Europa Grotesk mere paas nahi hai. Accent colour
+orange. Behind-the-person graphics mat use karna, render tez chahiye.</div>
+
+  <div class="prompt"><span class="pl">Your own footage · bright Apple look</span>apple-style-short-form skill se is video par mera Apple style lagao: my-video.mp4
+
+Captions Inter Display me rakhna. Agar koi scene bahut bhaari lage to usse simple
+kar dena, taaki render 45 minute se zyada na ho.</div>
+
+  <div class="prompt"><span class="pl">Your own footage · white minimal look</span>minimal-motion skill se is video ki reel banao: my-video.mp4
+
+Brand: Digital Aim 360, handle @digitalaim360, accent colour orange.
+Language Hinglish hai, --lang hi use karna.
+Ending par comment keyword rakhna.
+
+Pehle beat table dikhana, approve karne ke baad hi build karna.</div>
+
+  <div class="prompt"><span class="pl">Client promo · no footage needed</span>motion-design-video skill se 15 second ka faceless launch video banao, 9:16 vertical.
+
+Product: &lt;client ka naam&gt;
+Kya karta hai: &lt;ek line me&gt;
+Kiske liye: &lt;audience&gt;
+Accent colour: orange
+
+Brand fictional mat rakhna, client ka asli naam use karna.</div>
+
+  <div class="prompt"><span class="pl">Payment or UPI animation</span>faceless-3d-animation skill se wallet tap to pay animation banao, amount ₹1,499.
+Header words Pay / Hold Near Reader / Paid rakhna.</div>
+
+  <div class="prompt"><span class="pl">Maps or delivery route animation</span>faceless-3d-animation skill se 3D maps route animation banao, night version.
+Destination "Ghar" rakhna, streets Indian naam ke, distance km me.</div>
+
+  <div class="prompt"><span class="pl">Documentary in Hindi</span>cinematic-film skill se &lt;topic&gt; par 90 second ki documentary banao.
+
+Narration Hindi me, Devanagari script me. Captions bhi Hindi me burn karna.
+Look: charcoal.
+Voiceover file main dunga.
+
+Pehle script aur beat table dikhana, approve karne ke baad aage badhna.</div>
+
+  <div class="prompt"><span class="pl">Review a finished video</span>open Revision Desk</div>
+</section>
+
+<!-- ============ 6. ASKING FOR CHANGES ============ -->
+<section class="sec">
+  <div class="sec-top"><h2>Asking for changes</h2><div class="sec-num">06</div></div>
+  <p class="lede">Stay in the same folder and the same session, and ask in plain words. Only the affected frames are re-rendered.</p>
+
+  <div class="prompt"><span class="pl">Said exactly like this</span>captions thodi badi karo
+accent colour orange kar do
+pehla sentence cut kar do, seedha hook se shuru karo
+0:12 wala graphic hata ke simple checklist laga do
+crop thoda left shift karo, mera chehra kinare pe aa raha hai
+1080x1350 me bhi ek version bana do</div>
+
+  <div class="note"><b>If a render stops halfway</b>
+  Say <code>continue the edit from where you stopped</code>. Rendered frames are kept, so it resumes instead of starting over.</div>
+
+  <h3 style="font-size:12pt;margin:7mm 0 3mm">Client revisions without the back-and-forth</h3>
+  <p>For client feedback, <code>revision-desk</code> beats messaging. Send the client <code>Revision-Desk.html</code> along with the video. They open it offline, pause where something should change, write notes, and copy out a list that begins with <i>"Please make these revisions"</i>. Paste that list back into Claude Code and the changes land at the right timestamps. The video never leaves their computer.</p>
+</section>
+
+<!-- ============ 7. TROUBLESHOOTING ============ -->
+<section class="sec">
+  <div class="sec-top"><h2>Troubleshooting</h2><div class="sec-num">07</div></div>
+  <p class="lede">Four problems cover almost everything people hit in the first week.</p>
+
+  <div class="fix">
+    <h4>"Part of this app has been blocked" notifications</h4>
+    <p>This is Windows Smart App Control. It blocks unsigned code, and Python, Node.js, Git and ffmpeg all load unsigned components — so these notifications are expected once you start rendering. They are usually harmless. Check whether anything actually failed before acting.</p>
+    <p>To see what was really blocked: <b>Windows Security → Virus &amp; threat protection → Protection history</b>.</p>
+    <div class="warn"><b>Do not turn Smart App Control off</b>
+    It has no per-app allow list — only On, Evaluation and Off. Microsoft's own documentation says you cannot return to Evaluation mode without resetting or reinstalling Windows. Their support forums are full of people who switched it off and could not switch it back on.</div>
+  </div>
+
+  <div class="fix">
+    <h4>A render fails with "blocked" or "Permission denied" in minimal-motion</h4>
+    <p>Smart App Control has blocked Remotion's unsigned video reader. Faceless edits still render; only edits that use footage fail. The block comes and goes, so retrying later sometimes works. The reliable workaround is to build that reel in <b>script or voiceover mode</b>, which never touches the video reader.</p>
+  </div>
+
+  <div class="fix">
+    <h4>Playwright not found in a project folder</h4>
+    <p>Playwright is installed globally, and Node does not always find global packages from inside a project. Say <code>is folder me npm i playwright chala do</code>. The browser is not downloaded again.</p>
+  </div>
+
+  <div class="fix">
+    <h4>Captions look wrong or show empty boxes</h4>
+    <p>Europa Grotesk is a commercial font and is not included with any of these skills. Both talking-head skills fall back to Inter Display, which looks very close. Empty boxes in a Hindi video mean a Devanagari font is missing — say <code>captions ke liye Noto Sans Devanagari download kar ke use karo</code>.</p>
+  </div>
+
+  <div class="fix">
+    <h4>A render seems stuck</h4>
+    <p>Check the folder for a <code>frames</code> folder that is still growing. If it is, the render is working. If nothing has changed for several minutes, say <code>continue from where you stopped</code>.</p>
+  </div>
+</section>
+
+<!-- ============ 8. HOUSEKEEPING ============ -->
+<section class="sec">
+  <div class="sec-top"><h2>Housekeeping</h2><div class="sec-num">08</div></div>
+  <p class="lede">Each finished video leaves 300 to 800 MB of render frames and a <code>node_modules</code> folder behind. Five videos fill several gigabytes.</p>
+
+  <p>When a video is final, send this inside its folder:</p>
+  <div class="prompt"><span class="pl">Cleanup</span>Is folder se frames folder aur node_modules delete kar do. Final .mp4 aur
+storyboard ya cues wali files rehne do.</div>
+
+  <p>It takes seconds and keeps the disk from filling up. Copy finished videos into a separate folder such as <code>Reels\Final\</code> so working folders can be deleted without thinking about it.</p>
+
+  <div class="warn"><b>Never delete these two</b>
+  <code>%LOCALAPPDATA%\ms-playwright</code> is the Chromium browser — a 200 MB download to get back. The same goes for the speech-to-text model downloaded by <code>talking-head-style</code>.</div>
+
+  <p>After a few weeks, run <code>/skill-doctor</code> in Claude Code. It reports how much context each skill costs and how often it has been used, which tells you what is worth keeping loaded.</p>
+
+  <h3 style="font-size:12pt;margin:8mm 0 3mm">Licence</h3>
+  <p>Your purchase allows <b>unlimited videos</b> — for yourself and for paying clients. Install the skills on your own second machine too; that is ordinary personal use.</p>
+  <p>What it does not allow is passing the skill files themselves to another person, or reselling, sharing or republishing them, whatever the purpose. If someone else wants them, point them at <b>skills.digitalaim360.com</b>.</p>
+
+  <div class="end">
+    <h3>Stuck somewhere?</h3>
+    <p>Message me on WhatsApp at <b>+91 78272 22070</b> and tell me which step. If you bought the ₹999 setup call, we will do all of this together on Google Meet and finish with your first reel rendered.</p>
+    <p style="margin-top:4mm">skills.digitalaim360.com · digitalaim360@gmail.com · @digitalaim360</p>
+  </div>
+</section>
+
+<div class="foot-note">This guide ships with the Digital Aim 360 Claude video editing skills.
+ Not bought them yet? <a href="https://skills.digitalaim360.com">skills.digitalaim360.com</a></div>
+<script>
+document.querySelectorAll('.prompt').forEach(function(box){
+  var label=box.querySelector('.pl');
+  var b=document.createElement('button');
+  b.className='cp'; b.type='button'; b.textContent='Copy';
+  b.addEventListener('click',function(){
+    var t=box.cloneNode(true);
+    var l=t.querySelector('.pl'); if(l) l.remove();
+    var c=t.querySelector('.cp'); if(c) c.remove();
+    navigator.clipboard.writeText(t.textContent.trim()).then(function(){
+      b.textContent='Copied'; b.classList.add('done');
+      setTimeout(function(){ b.textContent='Copy'; b.classList.remove('done'); },1800);
+    });
+  });
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>
