@@ -1,3 +1,6 @@
+# Serve index.html when a folder is opened without a filename
+DirectoryIndex index.html index.htm
+
 # Digital Aim 360 — cache rules
 # HTML is never cached, so an updated index.html shows up immediately.
 # Videos and images are cached hard, because their filenames never change.
