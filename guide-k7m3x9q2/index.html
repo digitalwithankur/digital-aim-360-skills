@@ -65,10 +65,10 @@ code{font-family:var(--mono);font-size:.88em;background:var(--tint);border:1px s
   color:var(--brand);margin-bottom:3.5mm}
 .note{border-left:3px solid var(--brand);background:var(--brand-soft);padding:4mm 5mm;
   border-radius:0 2mm 2mm 0;margin:5mm 0;font-size:9.6pt;break-inside:avoid}
-.note b{display:block;margin-bottom:1mm}
+.note>b:first-child{display:block;margin-bottom:1mm}
 .warn{border-left:3px solid #c0392b;background:#fdf1ef;padding:4mm 5mm;border-radius:0 2mm 2mm 0;
   margin:5mm 0;font-size:9.6pt;break-inside:avoid}
-.warn b{display:block;margin-bottom:1mm;color:#9c2d1f}
+.warn>b:first-child{display:block;margin-bottom:1mm;color:#9c2d1f}
 
 table{width:100%;border-collapse:collapse;margin:4mm 0 6mm;font-size:9.4pt;break-inside:avoid}
 th{text-align:left;font-family:var(--mono);font-size:7.6pt;letter-spacing:.14em;text-transform:uppercase;
@@ -169,6 +169,19 @@ figcaption{font-size:8.4pt;color:var(--mute);margin-top:2.5mm;font-family:var(--
   .cp.done{background:var(--brand);border-color:var(--brand);color:#fff}
 }
 @media print{ .cp{display:none} }
+.two{columns:2;column-gap:8mm}
+@media screen and (max-width:620px){.two{columns:1}}
+@media print{
+  figure{margin:3mm 0}
+  figure svg{width:78%;height:auto}
+  h3,h4{break-after:avoid}
+  .prompt{padding:4.4mm 5.5mm;margin:0 0 4mm;font-size:8.1pt;line-height:1.6}
+  .prompt .pl{margin-bottom:2.2mm}
+  .fix{padding:3.4mm 0}
+  .fix .warn{margin:3mm 0}
+  td{padding-top:2.3mm;padding-bottom:2.3mm}
+  .step{margin-bottom:6mm}
+}
 </style>
 </head>
 <body>
@@ -176,13 +189,13 @@ figcaption{font-size:8.4pt;color:var(--mute);margin-top:2.5mm;font-family:var(--
 <!-- ============ COVER ============ -->
 <section class="cover">
   <div class="c-brand">Digital Aim <span>360</span></div>
-  <div class="c-eyebrow">Setup Guide · v1.0</div>
+  <div class="c-eyebrow">Setup Guide · v1.1</div>
   <h1>Claude Video Editing Skills.<em>From zip to first reel.</em></h1>
-  <p class="c-sub">Everything you need to install the seven skills, render your first video, and fix the three things that usually go wrong on Windows.</p>
+  <p class="c-sub">Everything you need to install the nine skills, render your first video, and fix the three things that usually go wrong on Windows.</p>
   <div class="c-chips">
-    <span>7 skills</span><span>~25 min setup</span><span>No terminal commands</span><span>Windows</span>
+    <span>9 skills</span><span>~25 min setup</span><span>No terminal commands</span><span>Windows</span>
   </div>
-  <a class="dl" href="Claude-Video-Editing-Skills-Setup-Guide.pdf" download>Download as PDF ↓</a>
+  <a class="dl" href="Claude-Video-Editing-Skills-Setup-Guide.pdf?v=1.1" download="Claude-Video-Editing-Skills-Setup-Guide.pdf">Download as PDF ↓</a>
   <div class="c-meta">
     <div>skills.digitalaim360.com</div>
     <div>WhatsApp +91 78272 22070</div>
@@ -198,11 +211,11 @@ figcaption{font-size:8.4pt;color:var(--mute);margin-top:2.5mm;font-family:var(--
     <thead><tr><th style="width:34%">Requirement</th><th style="width:42%">Why</th><th>Installed by</th></tr></thead>
     <tbody>
       <tr><td><b>Claude Code</b></td><td>Runs the skills</td><td>You, before starting</td></tr>
-      <tr><td><b>Node.js 18+</b></td><td>Render engines, Playwright, Remotion</td><td>Step 2</td></tr>
-      <tr><td><b>Python 3</b></td><td>Audio synthesis, face tracking, captions</td><td>Step 2</td></tr>
+      <tr><td><b>Node.js 22+</b></td><td>Render engines, Playwright, Remotion</td><td>Step 2</td></tr>
+      <tr><td><b>Python 3</b></td><td>Audio synthesis, face tracking, captions, free voiceover</td><td>Step 2</td></tr>
       <tr><td><b>ffmpeg + ffprobe</b></td><td>Video encoding and inspection</td><td>Step 2</td></tr>
       <tr><td><b>Playwright + Chromium</b></td><td>Renders animation frames</td><td>Step 2</td></tr>
-      <tr><td><b>my-skills.zip</b></td><td>The seven skills</td><td>Your download link</td></tr>
+      <tr><td><b>my-skills.zip</b></td><td>The nine skills. <code>vox-style-reel.zip</code> and <code>editorial-object-reel.zip</code> may come as separate files</td><td>Your download link</td></tr>
     </tbody>
   </table>
 
@@ -220,15 +233,18 @@ figcaption{font-size:8.4pt;color:var(--mute);margin-top:2.5mm;font-family:var(--
       <div class="n">01</div>
       <div>
         <h3>Install the skills</h3>
-        <p>Put <code>my-skills.zip</code> in your Downloads folder. Open Claude Code, start a new session, and select <b>your home folder</b> — for example <code>C:\Users\Ankur</code>. Not Downloads: the skills get written somewhere else entirely.</p>
-        <div class="prompt"><span class="pl">Paste into Claude Code</span>My Downloads folder has my-skills.zip. It contains Claude Code skills that I want
-installed as personal skills on this machine. Windows.
+        <p>Put <code>my-skills.zip</code>, and any other skill zip you received, in your Downloads folder. Open Claude Code, start a new session, and select <b>your home folder</b> — for example <code>C:\Users\YourName</code>. Not Downloads: the skills get written somewhere else entirely.</p>
+        <div class="prompt"><span class="pl">Paste into Claude Code</span>My Downloads folder has my-skills.zip. It may also have vox-style-reel.zip and
+editorial-object-reel.zip. They contain Claude Code skills that I want installed as
+personal skills on this machine. Windows.
 
 First, tell me the full path of my home folder.
 
-Then extract the zip into &lt;home&gt;\.claude\skills\ so that each skill folder sits
-directly there, like &lt;home&gt;\.claude\skills\&lt;skill-name&gt;\SKILL.md. Create the
+Then extract every one of these zips that is there into
+&lt;home&gt;\.claude\skills\ so that each skill folder sits directly there, like &lt;home&gt;\.claude\skills\&lt;skill-name&gt;\SKILL.md. Create the
 .claude\skills folders if they do not exist.
+
+Do not overwrite any other skill I already have.
 
 Important: if extraction creates an extra wrapper folder (for example a folder
 named my-skills), remove that level and move its contents up, so there is never
@@ -275,8 +291,8 @@ show me a list with the file count for each skill.</div>
         <h3>Install the dependencies</h3>
         <p>Same session, next paste. This one takes <b>15 to 25 minutes</b> and downloads several hundred megabytes. It runs once per machine, never again.</p>
         <div class="prompt"><span class="pl">Paste into Claude Code</span>Check whether this machine has ffmpeg, ffprobe, Python 3 with numpy, scipy,
-opencv-python-headless, soundfile and Pillow, and Node.js with playwright and its
-Chromium browser.
+opencv-python-headless, soundfile, Pillow, faster-whisper and kokoro-onnx, and
+Node.js 22 or newer with playwright and its Chromium browser.
 
 Install whatever is missing. Tell me what you installed and what was already there.
 
@@ -284,6 +300,7 @@ Then run a short test that actually launches Chromium through Playwright and
 imports every Python package, so we know the setup works and not just that the
 files exist.</div>
         <p>If you are using <code>minimal-motion</code>, it also needs a Remotion project. That installs itself the first time you use the skill — another 5 to 10 minutes and about 500 MB, inside whichever folder you are working in.</p>
+        <p><code>vox-style-reel</code> and <code>editorial-object-reel</code> download their own render tools the first time you use them. Each has a <code>SETUP.md</code> in its folder with the full list.</p>
       </div>
     </div>
 
@@ -291,15 +308,17 @@ files exist.</div>
       <div class="n">03</div>
       <div>
         <h3>Verify</h3>
-        <p>Type <code>/skills</code> in Claude Code. All seven should be listed:</p>
-        <ul class="tight">
+        <p>Type <code>/skills</code> in Claude Code. All nine should be listed:</p>
+        <ul class="tight two">
           <li><code>apple-style-short-form</code></li>
           <li><code>cinematic-film</code></li>
+          <li><code>editorial-object-reel</code></li>
           <li><code>faceless-3d-animation</code></li>
           <li><code>minimal-motion</code></li>
           <li><code>motion-design-video</code></li>
           <li><code>revision-desk</code></li>
           <li><code>talking-head-style</code></li>
+          <li><code>vox-style-reel</code></li>
         </ul>
         <p>If one is missing, type <code>/reload-skills</code> and check again. Still missing means the folder shape is wrong — almost always the extra folder in Fig. 1.</p>
         <div class="warn"><b>Check this one thing</b>
@@ -350,7 +369,7 @@ files exist.</div>
   </figure>
 
   <ol>
-    <li>Create an empty folder, for example <code>C:\Users\Ankur\Videos\Reels\reel-15-dec</code>.</li>
+    <li>Create an empty folder, for example <code>C:\Users\YourName\Videos\Reels\reel-15-dec</code>.</li>
     <li>If the video uses your own footage, copy the clip in. Give it a simple name with no spaces, such as <code>my-video.mp4</code>.</li>
     <li>Open Claude Code, start a new session, and select that folder.</li>
     <li>Send one line naming the skill and the topic.</li>
@@ -364,9 +383,9 @@ files exist.</div>
   For changes to the same video, stay in the <b>same folder and the same session</b>. Claude reuses the rendered frames and re-renders only what changed. A new folder forces a full re-render.</div>
 </section>
 
-<!-- ============ 4. THE SEVEN SKILLS ============ -->
+<!-- ============ 4. THE NINE SKILLS ============ -->
 <section class="sec">
-  <div class="sec-top"><h2>The seven skills</h2><div class="sec-num">04</div></div>
+  <div class="sec-top"><h2>The nine skills</h2><div class="sec-num">04</div></div>
   <p class="lede">Always start your message with the skill name. Several of these overlap, and naming one removes the guesswork.</p>
 
   <table>
@@ -378,15 +397,23 @@ files exist.</div>
       <tr><td class="t-skill">motion-design-video</td><td>A written brief only</td><td>10–15 s faceless product video, 16:9 or 9:16</td><td>~1 min per second of video</td></tr>
       <tr><td class="t-skill">faceless-3d-animation</td><td>One line naming the scene</td><td>8.5–15 s vertical animation with sound</td><td>15–25 min</td></tr>
       <tr><td class="t-skill">cinematic-film</td><td>Topic, voiceover, images</td><td>Narrated documentary with SRT and credits</td><td>Varies with length</td></tr>
+      <tr><td class="t-skill">vox-style-reel</td><td>A topic or a script</td><td>15–30 s vertical paper-collage story reel, real photos, voice and sound effects</td><td>Minutes with an NVIDIA card, longer without</td></tr>
+      <tr><td class="t-skill">editorial-object-reel</td><td>A topic or a script</td><td>15–22 s vertical reel, white page, 3D objects, bold headlines, voice optional</td><td>Minutes with an NVIDIA card, longer without</td></tr>
       <tr><td class="t-skill">revision-desk</td><td>A finished video</td><td>A local review page for timestamped notes</td><td>None</td></tr>
     </tbody>
   </table>
 
-  <h3 style="font-size:12pt;margin:7mm 0 3mm">Three things worth knowing</h3>
+  <h3 style="font-size:12pt;margin:7mm 0 3mm">Worth knowing before you pick one</h3>
   <div class="cards">
-    <div class="card"><h4>minimal-motion speaks Hindi</h4><p>The only skill with real Hindi and Hinglish support. It takes a <code>--lang hi</code> flag and ships a separate file for fixing Hinglish caption spelling. Its built-in illustrations were drawn for a web-design reel — websites, search, losing customers, refunds, trust, contact, three-step processes.</p></div>
+    <div class="card"><h4>minimal-motion speaks Hindi</h4><p>Made for Hindi and Hinglish reels with your own footage. It takes a <code>--lang hi</code> flag and ships a separate file for fixing Hinglish caption spelling. Its built-in illustrations were drawn for a web-design reel — websites, search, losing customers, refunds, trust, contact, three-step processes.</p></div>
     <div class="card"><h4>faceless-3d has exactly four scenes</h4><p>Wallet tap-to-pay or UPI payment, a 3D maps route by day, the same route at night, and a night highway drive with an overtake. Anything outside those four belongs to <code>motion-design-video</code>.</p></div>
   </div>
+  <div class="cards">
+    <div class="card"><h4>vox-style-reel needs a true story</h4><p>It works best with one surprising fact about a place, a person or a brand. Photos come from Wikimedia Commons and the skill keeps a credits list, so add those credits to your post caption where the licence asks for it.</p></div>
+    <div class="card"><h4>editorial-object-reel is for ideas</h4><p>One object and one headline per point: tips, hooks, advice. For a real app or product demo, use <code>motion-design-video</code> instead.</p></div>
+  </div>
+  <div class="note"><b>Voiceover for the two new skills</b>
+  A free Hindi or English voice runs on your own computer, with no account. The first use downloads its voice model. ElevenLabs also works with your own API key: save it in Windows environment variables, never paste it into the chat. No music is included, so add a trending song inside Instagram.</div>
   <div class="card avoid"><h4>cinematic-film is the big one</h4><p>22 scripts, six of them adapted for Hindi, so Hindi narration works. You supply the voiceover file yourself from any text-to-speech tool.</p></div>
 </section>
 
@@ -436,6 +463,19 @@ Voiceover file main dunga.
 
 Pehle script aur beat table dikhana, approve karne ke baad aage badhna.</div>
 
+  <div class="prompt"><span class="pl">Story reel from photos · no footage needed</span>vox-style-reel skill se &lt;topic&gt; par 20 second ki reel banao.
+
+Vintage look rakhna. Voiceover Hinglish me, free Hindi male voice.
+Pehle fact kisi official source se check karna.
+
+Pehle script dikhana, approve karne ke baad hi photos aur scenes banana.</div>
+
+  <div class="prompt"><span class="pl">Tips or advice reel · 3D objects</span>editorial-object-reel skill se is topic par 18 second ki reel banao: &lt;topic&gt;
+
+Voiceover Hinglish me, free Hindi male voice.
+Mera Instagram handle &lt;@aapka_handle&gt; hai.
+Ending par comment keyword &lt;KEYWORD&gt; rakhna.</div>
+
   <div class="prompt"><span class="pl">Review a finished video</span>open Revision Desk</div>
 </section>
 
@@ -461,7 +501,7 @@ crop thoda left shift karo, mera chehra kinare pe aa raha hai
 <!-- ============ 7. TROUBLESHOOTING ============ -->
 <section class="sec">
   <div class="sec-top"><h2>Troubleshooting</h2><div class="sec-num">07</div></div>
-  <p class="lede">Four problems cover almost everything people hit in the first week.</p>
+  <p class="lede">Six problems you may run into, and what to do about each one.</p>
 
   <div class="fix">
     <h4>"Part of this app has been blocked" notifications</h4>
@@ -484,6 +524,11 @@ crop thoda left shift karo, mera chehra kinare pe aa raha hai
   <div class="fix">
     <h4>Captions look wrong or show empty boxes</h4>
     <p>Europa Grotesk is a commercial font and is not included with any of these skills. Both talking-head skills fall back to Inter Display, which looks very close. Empty boxes in a Hindi video mean a Devanagari font is missing — say <code>captions ke liye Noto Sans Devanagari download kar ke use karo</code>.</p>
+  </div>
+
+  <div class="fix">
+    <h4>A Vox or Editorial Object render is slow</h4>
+    <p>Without an NVIDIA graphics card these two render on the processor, which works but takes much longer. Say <code>pehle draft render karo</code> to check the reel first, and keep the laptop charger plugged in.</p>
   </div>
 
   <div class="fix">
