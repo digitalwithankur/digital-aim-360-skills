@@ -327,6 +327,30 @@ footer{border-top:1px solid var(--line);padding:56px 0 34px;position:relative;z-
 .reveal{opacity:0;transform:translateY(18px);transition:.7s cubic-bezier(.22,.8,.3,1)}
 .reveal.in{opacity:1;transform:none}
 .phone.has-video .lbl{color:#fff;background:rgba(9,9,11,.62)}
+/* ---- tap a reel to watch it large ---- */
+.tile[data-video] .ph,.phone[data-video]{cursor:zoom-in}
+.zoom{position:absolute;right:8px;bottom:8px;z-index:5;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.28);
+  background:rgba(9,9,11,.62);color:#fff;display:grid;place-items:center;cursor:zoom-in;padding:0;transition:.18s}
+.zoom svg{width:15px;height:15px}
+.tile:hover .zoom,.phone:hover .zoom,.zoom:focus-visible{background:var(--brand);border-color:var(--brand)}
+.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:rgba(6,6,8,.94);color:#fff;overflow:hidden}
+.lb::backdrop{background:rgba(6,6,8,.6)}
+.lb-in{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 76px}
+.lb video{display:block;outline:none;max-width:100%;border-radius:18px;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.lb-bar{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;min-height:44px}
+.lb-bar b{display:block;font-size:15px;font-weight:600}
+.lb-bar small{display:block;font-size:12.5px;color:#a3a1aa}
+.lb-buy{border:0;border-radius:999px;background:var(--brand);color:#fff;font:600 14px/1 var(--sans);padding:14px 20px;cursor:pointer}
+.lb-x,.lb-n{position:absolute;z-index:2;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(28,28,33,.9);color:#fff;font-size:19px;cursor:pointer;padding:0}
+.lb-x{right:16px;top:16px}
+.lb-n{top:50%;margin-top:-23px}.lb-n.p{left:16px}.lb-n.q{right:16px}
+.lb-x:hover,.lb-n:hover{background:var(--brand)}
+.lb-n[hidden],.lb-buy[hidden]{display:none}
+@media (max-width:620px){
+  .lb-in{padding:68px 12px 14px;gap:12px}
+  .lb-n{top:14px;margin:0}.lb-n.p{left:14px}.lb-n.q{left:70px;right:auto}
+  .lb-x{top:14px;right:14px}
+}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -840,6 +864,71 @@ function mountVideo(host){
 
   playIO.observe(v);
 }
+
+/* ---- tap a reel to watch it large, with sound ---- */
+var LB=(function(){
+  var d=document.createElement('dialog');
+  if(!d.showModal) return null;
+  d.className='lb'; d.setAttribute('aria-label','Sample reel');
+  d.innerHTML='<div class="lb-in"><video controls loop playsinline controlslist="nodownload"></video>'+
+    '<div class="lb-bar"><div><b></b><small></small></div><button type="button" class="lb-buy"></button></div></div>'+
+    '<button type="button" class="lb-n p" aria-label="Previous reel">\u2190</button><button type="button" class="lb-n q" aria-label="Next reel">\u2192</button>'+
+    '<button type="button" class="lb-x" aria-label="Close">\u2715</button>';
+  document.body.appendChild(d);
+  var v=d.querySelector('video'), bar=d.querySelector('.lb-bar'), buy=d.querySelector('.lb-buy'), box=d.querySelector('.lb-in');
+  var P=d.querySelector('.p'), N=d.querySelector('.q'), list=[], at=0, pick=null, playing=[];
+
+  function size(){
+    if(!d.open) return;
+    var r=(v.videoWidth&&v.videoHeight)? v.videoWidth/v.videoHeight : 9/16, c=getComputedStyle(box);
+    var w=box.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);
+    var h=box.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom)-bar.offsetHeight-parseFloat(c.rowGap||0);
+    var W=Math.min(w,h*r,1100); v.style.width=W+'px'; v.style.height=W/r+'px';
+  }
+  function show(i){
+    at=(i+list.length)%list.length; var t=list[at], sb=t.closest('.sblock');
+    var h=t.querySelector('.foot h3'), l=t.querySelector('.lbl');
+    d.querySelector('b').textContent=h?h.textContent:(l?l.textContent:'');
+    d.querySelector('small').textContent=sb?sb.querySelector('.sb-head h3').textContent:'';
+    pick=sb&&sb.querySelector('.pick'); buy.hidden=!pick; if(pick) buy.textContent=pick.textContent;
+    v.poster=ver(t.getAttribute('data-poster')||''); v.src=ver(t.getAttribute('data-video'));
+    P.hidden=N.hidden=list.length<2; size();
+    v.muted=false; v.play().catch(function(){ v.muted=true; v.play().catch(function(){}); });
+  }
+  function open(t){
+    var g=t.closest('.sb-rail')||t.parentNode;
+    list=[].slice.call(g.querySelectorAll('[data-video]')).filter(function(x){return (x.getAttribute('data-video')||'').trim();});
+    playing=[].slice.call(document.querySelectorAll('[data-video] video')).filter(function(x){return !x.paused;});
+    playing.forEach(function(x){ x.pause(); x.muted=true; var b=x.parentNode.querySelector('.sound'); if(b){ b.classList.remove('on'); b.textContent=LBL_OFF; } });
+    d.showModal(); document.documentElement.style.overflow='hidden';
+    try{ history.pushState({lb:1},''); }catch(e){}
+    show(list.indexOf(t));
+  }
+  d.addEventListener('close',function(){
+    v.pause(); v.removeAttribute('src'); v.load(); document.documentElement.style.overflow='';
+    playing.forEach(function(x){ x.play().catch(function(){}); });
+    if(history.state&&history.state.lb) history.back();
+  });
+  addEventListener('popstate',function(){ if(d.open) d.close(); });
+  addEventListener('resize',size); v.addEventListener('loadedmetadata',size);
+  d.querySelector('.lb-x').addEventListener('click',function(){ d.close(); });
+  d.addEventListener('click',function(e){ if(e.target===d||e.target===box) d.close(); });
+  P.addEventListener('click',function(){ show(at-1); }); N.addEventListener('click',function(){ show(at+1); });
+  d.addEventListener('keydown',function(e){
+    if(e.target===v||list.length<2) return;
+    if(e.key==='ArrowLeft') show(at-1); if(e.key==='ArrowRight') show(at+1);
+  });
+  buy.addEventListener('click',function(){ if(pick) pick.click(); });
+  return {open:open};
+})();
+if(LB) document.querySelectorAll('[data-video]').forEach(function(host){
+  if(!(host.getAttribute('data-video')||'').trim()) return;
+  var box=host.querySelector('.ph')||host, b=document.createElement('button');
+  b.type='button'; b.className='zoom'; b.setAttribute('aria-label','Watch this reel larger');
+  b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4M14 2L9.5 6.5M6 14H2v-4M2 14l4.500-4.500"/></svg>';
+  box.appendChild(b);
+  box.addEventListener('click',function(e){ if(!e.target.closest('.sound')) LB.open(host); });
+});
 
 var playIO=new IntersectionObserver(function(es){
   es.forEach(function(e){
